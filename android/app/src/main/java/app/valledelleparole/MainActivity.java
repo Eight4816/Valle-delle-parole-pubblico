@@ -1,4 +1,4 @@
-package it.cenerini.valledelleparole;
+package app.valledelleparole;
 
 import android.content.Intent;
 import android.os.Bundle;

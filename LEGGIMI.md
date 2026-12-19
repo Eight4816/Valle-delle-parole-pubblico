@@ -4,7 +4,7 @@ Impacchettamento nativo della pagina `index.html` tramite [Capacitor 7](https://
 la valle gira dentro una WebView di sistema servita da `https://localhost`, con gli asset
 compilati dentro l'APK. Nessuna connessione è necessaria dopo l'installazione.
 
-- **Identificativo**: `it.cenerini.valledelleparole`
+- **Identificativo**: `app.valledelleparole`
 - **Nome visibile**: La valle delle parole
 - **Android minimo**: 6.0 (API 23) · **compilato per** API 35
 
@@ -60,7 +60,7 @@ per l'ambiente nativo, tutti inerti nel browser.
 
 | Punto | Ragione |
 |---|---|
-| Google Fonts sostituiti da `fonts/fonts.css` e dai woff2 in `fonts/files/` | Un'applicazione offline non può dipendere da un CDN. Quattordici file, 1,08 MB, con `unicode-range` per pesi e alfabeti. |
+| Google Fonts sostituiti da `fonts/fonts.css` e dai woff2 in `fonts/files/` | Un'applicazione offline non può dipendere da un CDN. Quattordici file, 1,08 MB, con `unicode-range` per pesi e alfabeti. Entrambi i font sono sotto SIL Open Font License 1.1: i testi della licenza sono in `fonts/OFL-GowunBatang.txt` e `fonts/OFL-Nunito.txt`. |
 | `esportaPartita` sdoppiata | Nella WebView di Android l'attributo `download` non produce alcun file. In nativo il salvataggio viene scritto con Capacitor Filesystem nella cartella privata dell'applicazione e consegnato al foglio di condivisione, da cui si sceglie dove riporlo (Drive, File, posta). Nel browser resta il vecchio percorso col blob. |
 | Registrazione del service worker saltata sotto Capacitor | Gli asset sono già locali: un service worker aggiungerebbe solo una cache da invalidare a ogni aggiornamento. |
 | `installata()` vera in nativo | Il pannello del Santuario che propone l'installazione come PWA non ha senso dentro un'applicazione già installata. |

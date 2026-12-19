@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "it.cenerini.valledelleparole"
+    namespace "app.valledelleparole"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "it.cenerini.valledelleparole"
+        applicationId "app.valledelleparole"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
