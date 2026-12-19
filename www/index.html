@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La valle delle parole · gioco di ripasso di coreano</title>
+<meta name="description" content="Gioco di ripasso del lessico coreano a ripetizione dilazionata.">
+<meta name="theme-color" content="#cfe6ee">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icone/icona-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="La valle">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* ======================================================================
+   LA VALLE DELLE PAROLE — gioco di ripasso
+   ====================================================================== */
+:root{
+  --cielo-alto:#cfe6ee; --cielo-basso:#eaf3ee;
+  --muschio:#7fa36c; --muschio-cupo:#4c6a52; --muschio-tenue:#c3d8b8;
+  --carta:#fdf8ec; --carta-ombra:#efe5d0;
+  --inchiostro:#2f3b35; --inchiostro-tenue:#6d7d72;
+  --lanterna:#e9c46a; --cachi:#d2694a; --glicine:#a98cb8; --acqua:#6ea9bf;
+  --raggio:22px; --raggio-s:13px;
+  --ombra-morbida:0 10px 30px -12px rgba(60,80,64,.28), 0 2px 6px -2px rgba(60,80,64,.12);
+  --ombra-alta:0 24px 50px -20px rgba(60,80,64,.38);
+  --display:'Gowun Batang','Nanum Myeongjo','Apple SD Gothic Neo',Georgia,serif;
+  --corpo:'Nunito','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --coreano:'Gowun Batang','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{font-family:var(--corpo);color:var(--inchiostro);
+  background:linear-gradient(180deg,var(--cielo-alto) 0%,var(--cielo-basso) 42%,var(--carta) 100%);
+  background-attachment:fixed;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 90% at 50% 6%,transparent 58%,rgba(76,106,82,.10) 100%)}
+button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer}
+input,select{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cachi);outline-offset:3px;border-radius:6px}
+#polline{position:fixed;inset:0;pointer-events:none;z-index:0}
+.grano{position:absolute;border-radius:50%;background:rgba(255,252,235,.9);
+  box-shadow:0 0 8px 3px rgba(233,196,106,.45);animation:sali linear infinite}
+@keyframes sali{0%{transform:translate3d(0,110vh,0) scale(.6);opacity:0}12%{opacity:.85}
+  88%{opacity:.6}100%{transform:translate3d(28px,-10vh,0) scale(1.05);opacity:0}}
+
+.guscio{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 20px 130px}
+
+/* ------------------------------ testata ------------------------------- */
+.barra{display:flex;align-items:center;gap:12px;padding:18px 0 6px}
+.grado{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0;flex:1 1 auto}
+.grado>div:not(.sigillo){min-width:0;flex:1 1 auto}
+.grado>.sigillo{flex:0 0 auto}
+.sigillo{position:relative;width:46px;height:46px;flex:0 0 auto}
+.sigillo svg{position:absolute;inset:0}
+.sigillo b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);
+  font-size:1.05rem;color:var(--muschio-cupo)}
+.grado .titolo{font-weight:800;font-size:.94rem;line-height:1.2;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.grado .xp{display:block;font-size:.73rem;color:var(--inchiostro-tenue);margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tacca{height:6px;border-radius:999px;background:rgba(253,248,236,.8);overflow:hidden;margin-top:4px;width:min(170px,34vw)}
+.tacca i{display:block;height:100%;background:linear-gradient(90deg,var(--muschio),var(--lanterna));
+  border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.3,1)}
+.navigazione{display:flex;gap:3px;background:rgba(253,248,236,.75);padding:5px;border-radius:999px;
+  backdrop-filter:blur(6px);box-shadow:var(--ombra-morbida)}
+.navigazione button{padding:8px 14px;border-radius:999px;font-size:.85rem;font-weight:700;
+  color:var(--inchiostro-tenue);transition:background .25s,color .25s}
+.navigazione button[aria-current="true"]{background:var(--muschio);color:#fff}
+.navigazione button:hover:not([aria-current="true"]){background:rgba(127,163,108,.16);color:var(--muschio-cupo)}
+.vista{display:none;animation:emergi .45s ease both}
+.vista.attiva{display:block}
+@keyframes emergi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ------------------------------- valle -------------------------------- */
+.paesaggio{position:relative;margin:4px -20px 0;height:250px;overflow:hidden}
+.paesaggio svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
+.cresce{opacity:0;transform:translateY(6px);transform-origin:center bottom;
+  transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.34,1.4,.64,1)}
+.cresce.spuntata{opacity:1;transform:none}
+.saluto{position:absolute;top:26px;left:0;right:0;text-align:center;padding:0 24px;z-index:2}
+.saluto h1{font-family:var(--display);font-size:clamp(1.8rem,5.2vw,2.7rem);margin:0 0 5px;font-weight:700}
+.saluto p{margin:0;color:var(--inchiostro-tenue);font-size:.96rem}
+.conteggi{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:11px;margin:-34px 0 0;position:relative;z-index:2}
+.conteggio{background:var(--carta);border-radius:var(--raggio);padding:15px 12px;text-align:center;
+  box-shadow:var(--ombra-morbida);border:1px solid rgba(255,255,255,.7)}
+.conteggio .cifra{font-family:var(--display);font-size:1.85rem;font-weight:700;line-height:1;display:block}
+.conteggio .etichetta{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--inchiostro-tenue);margin-top:6px;display:block}
+.conteggio.ripasso .cifra{color:var(--muschio-cupo)} .conteggio.nuove .cifra{color:var(--cachi)}
+.conteggio.serie .cifra{color:var(--lanterna)} .conteggio.fiori .cifra{color:var(--glicine)}
+.partenze{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.azione{padding:19px 22px;border-radius:var(--raggio);background:var(--muschio-cupo);color:#fdf8ec;
+  font-size:1rem;font-weight:800;box-shadow:var(--ombra-alta);text-align:center;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),background .22s;line-height:1.3}
+.azione small{display:block;font-weight:600;font-size:.76rem;opacity:.82;margin-top:4px}
+.azione:hover{transform:translateY(-3px);background:#3f5a45}
+.azione[disabled]{background:var(--muschio-tenue);color:#65775f;box-shadow:none;transform:none;cursor:default}
+.azione.radura{background:linear-gradient(135deg,#c9853f,var(--cachi))}
+.azione.radura:hover{background:linear-gradient(135deg,#d18f47,#c25e40)}
+
+/* ------------------------------ missioni ------------------------------- */
+.pannello{background:var(--carta);border-radius:var(--raggio);padding:20px 22px;margin-top:22px;
+  box-shadow:var(--ombra-morbida);border:1px solid rgba(255,255,255,.7)}
+.pannello h2{font-family:var(--display);font-size:1.1rem;margin:0 0 3px}
+.pannello .guida{color:var(--inchiostro-tenue);font-size:.85rem;margin:0 0 15px}
+.missione{display:flex;align-items:center;gap:13px;padding:11px 0;border-top:1px solid var(--carta-ombra)}
+.missione:first-of-type{border-top:none}
+.missione .glifo{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;
+  border-radius:11px;background:rgba(127,163,108,.15)}
+.missione.compiuta .glifo{background:rgba(233,196,106,.35)}
+.missione .testo{flex:1;min-width:0}
+.missione .testo b{display:block;font-size:.92rem}
+.missione .avanzamento{height:5px;border-radius:999px;background:var(--carta-ombra);margin-top:6px;overflow:hidden}
+.missione .avanzamento i{display:block;height:100%;background:var(--muschio);border-radius:999px;transition:width .6s}
+.missione.compiuta .avanzamento i{background:var(--lanterna)}
+.missione .premio{font-size:.78rem;font-weight:800;color:var(--muschio-cupo);white-space:nowrap}
+.missione.compiuta .premio{color:var(--lanterna)}
+
+/* --------------------------- carta di studio --------------------------- */
+.sentiero{position:relative;height:32px;margin:12px 0 4px}
+.sentiero svg{width:100%;height:100%;overflow:visible}
+.lanterna{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.contesto{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.79rem;
+  color:var(--inchiostro-tenue)}
+.verso{background:rgba(169,140,184,.18);color:#7a5f8b;padding:4px 11px;border-radius:999px;font-weight:800}
+.verso.produzione{background:rgba(210,105,74,.16);color:var(--cachi)}
+.catena{display:flex;align-items:center;gap:5px;font-weight:800;color:var(--lanterna);
+  opacity:0;transform:scale(.8);transition:opacity .3s,transform .3s}
+.catena.viva{opacity:1;transform:none}
+.scheda{background:var(--carta);border-radius:28px;box-shadow:var(--ombra-alta);
+  border:1px solid rgba(255,255,255,.8);padding:52px 28px 34px;margin-top:12px;text-align:center;
+  min-height:266px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.scheda::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(207,230,238,.5),transparent 60%)}
+.testa-carta{position:absolute;top:14px;left:16px;right:16px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;z-index:2}
+.insegna{display:flex;align-items:center;gap:8px;min-width:0;
+  font-size:.71rem;letter-spacing:.09em;text-transform:uppercase;color:var(--inchiostro-tenue)}
+.insegna .regione{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.insegna .sigla-u{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;color:var(--muschio-cupo);
+  background:rgba(127,163,108,.14);padding:3px 8px;border-radius:999px;letter-spacing:.06em}
+.insegna .simbolo{width:30px;height:30px;border-radius:9px;background:rgba(127,163,108,.14);
+  display:grid;place-items:center;flex:0 0 auto}
+.stadio{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.stadio .nome{font-size:.71rem;letter-spacing:.07em;text-transform:uppercase;color:var(--inchiostro-tenue)}
+.altoparlante{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(127,163,108,.14);transition:background .2s,transform .2s}
+.altoparlante:hover{background:rgba(127,163,108,.3);transform:scale(1.08)}
+.scheda.abitata{box-shadow:0 0 0 2px rgba(233,196,106,.55), var(--ombra-alta);
+  background:linear-gradient(180deg,#fffaf0,#fdf6e4)}
+.alone{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(52% 42% at 50% 46%,rgba(233,196,106,.32),transparent 70%);
+  animation:respiro 3.4s ease-in-out infinite}
+@keyframes respiro{0%,100%{opacity:.55}50%{opacity:1}}
+.stimolo{font-family:var(--coreano);font-size:clamp(2rem,6.6vw,3.2rem);font-weight:700;line-height:1.3;
+  margin:0;word-break:keep-all}
+.stimolo.latino{font-family:var(--display);font-size:clamp(1.45rem,4.4vw,2rem);font-weight:400;line-height:1.45}
+.risposta{margin:0;padding:20px 0 0;border-top:1px dashed var(--carta-ombra);animation:emergi .35s ease both}
+.risposta ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.risposta li{font-size:1.1rem;line-height:1.45}
+.risposta li.coreano{font-family:var(--coreano);font-size:clamp(1.7rem,5.6vw,2.4rem);font-weight:700}
+.postilla{margin:14px auto 0;max-width:34rem;font-size:.86rem;color:var(--inchiostro-tenue);
+  background:rgba(233,196,106,.16);border-radius:var(--raggio-s);padding:9px 13px;line-height:1.5}
+.digita{display:flex;justify-content:center;margin-top:20px}
+.digita input{width:min(320px,100%);background:#fff;border:1px solid var(--carta-ombra);border-radius:12px;
+  padding:12px 14px;font-size:1.12rem;font-family:var(--coreano);text-align:center}
+.digita input.giusto{border-color:var(--muschio);background:rgba(127,163,108,.1)}
+.digita input.sbagliato{border-color:var(--cachi);background:rgba(210,105,74,.08)}
+
+/* ------------------------------ indizi --------------------------------- */
+.indizi{margin-top:20px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.chiedi{display:inline-flex;align-items:center;gap:9px;padding:10px 20px;border-radius:999px;
+  background:rgba(233,196,106,.22);color:#8a6d24;font-weight:800;font-size:.86rem;
+  transition:background .2s,transform .2s}
+.chiedi:hover{background:rgba(233,196,106,.38);transform:translateY(-2px)}
+.chiedi[disabled]{opacity:.45;cursor:default;transform:none}
+.lucciole{display:flex;gap:4px}
+.lucciole i{width:7px;height:7px;border-radius:50%;background:var(--lanterna);box-shadow:0 0 6px var(--lanterna)}
+.lucciole i.spenta{background:rgba(0,0,0,.13);box-shadow:none}
+.indizio{background:rgba(110,169,191,.12);border-left:3px solid var(--acqua);border-radius:0 10px 10px 0;
+  padding:9px 14px;font-size:.9rem;text-align:left;max-width:min(30rem,100%);animation:emergi .3s ease both}
+.indizio b{font-family:var(--coreano);letter-spacing:.12em}
+.indizio .grado-indizio{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--acqua);font-weight:800;margin-bottom:3px}
+
+/* ----------------------------- giudizi --------------------------------- */
+.comandi{margin-top:16px}
+.svela{display:block;width:100%;padding:17px;border-radius:var(--raggio);background:var(--muschio-cupo);
+  color:#fdf8ec;font-weight:800;font-size:1rem;box-shadow:var(--ombra-morbida);transition:transform .2s}
+.svela:hover{transform:translateY(-2px)}
+.giudizi{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.giudizio{padding:13px 6px;border-radius:var(--raggio-s);background:var(--carta);box-shadow:var(--ombra-morbida);
+  border:1px solid rgba(255,255,255,.8);transition:transform .18s,box-shadow .18s}
+.giudizio:hover{transform:translateY(-3px);box-shadow:var(--ombra-alta)}
+.giudizio .voce{display:block;font-weight:800;font-size:.9rem}
+.giudizio .quando{display:block;font-size:.71rem;color:var(--inchiostro-tenue);margin-top:3px}
+.giudizio[data-voto="0"] .voce{color:var(--cachi)} .giudizio[data-voto="1"] .voce{color:#b98b3e}
+.giudizio[data-voto="2"] .voce{color:var(--muschio-cupo)} .giudizio[data-voto="3"] .voce{color:var(--acqua)}
+.scarta{display:block;margin:11px auto 0;font-size:.82rem;font-weight:700;color:var(--inchiostro-tenue);
+  padding:8px 16px;border-radius:999px;transition:background .2s,color .2s}
+.scarta:hover{background:rgba(127,163,108,.16);color:var(--muschio-cupo)}
+.scorciatoie{text-align:center;font-size:.73rem;color:var(--inchiostro-tenue);margin-top:11px}
+
+/* --------------------------- effimeri e premi -------------------------- */
+.volatile{position:fixed;z-index:30;pointer-events:none;font-weight:800;font-size:1.15rem;
+  color:var(--muschio-cupo);text-shadow:0 2px 8px rgba(253,248,236,.9);animation:vola 1.1s ease-out forwards}
+@keyframes vola{0%{opacity:0;transform:translateY(6px) scale(.9)}18%{opacity:1}
+  100%{opacity:0;transform:translateY(-52px) scale(1.06)}}
+.fioritura{position:fixed;inset:0;z-index:29;display:grid;place-items:center;pointer-events:none}
+.fioritura .bolla{background:var(--carta);border-radius:24px;padding:22px 30px;text-align:center;
+  box-shadow:var(--ombra-alta);animation:sboccia 1.9s ease both}
+.fioritura .bolla b{display:block;font-family:var(--display);font-size:1.15rem;margin-top:8px}
+.fioritura .bolla span{font-size:.85rem;color:var(--inchiostro-tenue)}
+@keyframes sboccia{0%{opacity:0;transform:scale(.85)}12%{opacity:1;transform:scale(1)}
+  78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
+.petalo{position:fixed;z-index:28;pointer-events:none;border-radius:60% 20% 60% 20%;animation:cade 2.4s ease-in forwards}
+@keyframes cade{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.95}
+  100%{opacity:0;transform:translate(var(--dx),58vh) rotate(320deg)}}
+
+/* -------------------------- radura (sfida) ----------------------------- */
+.clessidra{height:9px;border-radius:999px;background:rgba(253,248,236,.85);overflow:hidden;margin:16px 0 12px}
+.clessidra i{display:block;height:100%;background:linear-gradient(90deg,var(--lanterna),var(--cachi));
+  transition:width .95s linear}
+.testata-sfida{display:flex;justify-content:space-between;align-items:baseline;font-size:.85rem;
+  color:var(--inchiostro-tenue);font-weight:700}
+.testata-sfida b{font-family:var(--display);font-size:1.5rem;color:var(--inchiostro)}
+.domanda{background:var(--carta);border-radius:26px;box-shadow:var(--ombra-alta);padding:34px 24px;
+  text-align:center;border:1px solid rgba(255,255,255,.8);position:relative}
+.domanda .quesito{font-family:var(--coreano);font-size:clamp(1.9rem,6.4vw,2.9rem);font-weight:700;margin:0}
+.domanda .quesito.latino{font-family:var(--display);font-size:clamp(1.3rem,4.2vw,1.85rem)}
+.domanda .traccia{font-size:.73rem;letter-spacing:.09em;text-transform:uppercase;color:var(--inchiostro-tenue);
+  margin:0 0 14px}
+.opzioni{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opzione{background:var(--carta);border-radius:var(--raggio-s);padding:15px 14px;font-size:.97rem;
+  font-weight:600;box-shadow:var(--ombra-morbida);border:2px solid transparent;text-align:center;
+  transition:transform .16s,border-color .16s,background .16s;min-height:60px;display:grid;place-items:center}
+.opzione.coreano{font-family:var(--coreano);font-size:1.3rem;font-weight:700}
+.opzione:hover{transform:translateY(-2px)}
+.opzione.esatta{border-color:var(--muschio);background:rgba(127,163,108,.16)}
+.opzione.errata{border-color:var(--cachi);background:rgba(210,105,74,.12)}
+.opzione[disabled]{cursor:default}
+
+/* ------------------------------ quaderno ------------------------------- */
+.filtri{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 14px}
+.filtri input[type=search]{flex:1;min-width:180px;background:var(--carta);border:1px solid var(--carta-ombra);
+  border-radius:999px;padding:12px 18px;font-size:.93rem;box-shadow:var(--ombra-morbida)}
+.filtri select{background:var(--carta);border:1px solid var(--carta-ombra);border-radius:999px;
+  padding:12px 16px;font-size:.89rem;box-shadow:var(--ombra-morbida)}
+.elenco{display:flex;flex-direction:column;gap:8px}
+.voce{background:var(--carta);border-radius:var(--raggio-s);padding:12px 15px;box-shadow:var(--ombra-morbida);
+  display:flex;align-items:center;gap:13px;border-left:4px solid var(--carta-ombra);text-align:left;width:100%}
+.voce.s0{border-left-color:var(--carta-ombra)} .voce.s1{border-left-color:var(--lanterna)}
+.voce.s2{border-left-color:var(--muschio-tenue)} .voce.s3{border-left-color:var(--muschio)}
+.voce.s4{border-left-color:var(--muschio-cupo)}
+.voce .lemma{font-family:var(--coreano);font-size:1.24rem;font-weight:700;min-width:6.2rem;line-height:1.35}
+.voce .glossa{flex:1;font-size:.92rem;line-height:1.42}
+.voce .glossa em{color:var(--inchiostro-tenue);font-style:normal;font-size:.8rem;display:block;margin-top:2px}
+.voce .sigla{flex:0 0 auto;display:flex;align-items:center;gap:7px;color:var(--inchiostro-tenue);font-size:.73rem}
+.altro{display:block;width:100%;margin-top:15px;padding:14px;border-radius:var(--raggio);
+  background:rgba(253,248,236,.78);font-weight:700;color:var(--muschio-cupo);box-shadow:var(--ombra-morbida)}
+.vuoto{text-align:center;padding:46px 20px;color:var(--inchiostro-tenue)}
+
+/* ------------------------------ santuario ------------------------------ */
+.griglia{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:14px;margin-top:18px}
+.pergamena{background:var(--carta);border-radius:var(--raggio);padding:20px;box-shadow:var(--ombra-morbida);
+  border:1px solid rgba(255,255,255,.7)}
+.pergamena h3{font-family:var(--display);font-size:1rem;margin:0 0 14px}
+.bosco{display:flex;flex-wrap:wrap;gap:8px;min-height:56px}
+.mota{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:radial-gradient(circle at 30% 30%,rgba(244,220,154,.9),rgba(233,196,106,.55));
+  font-family:var(--coreano);font-weight:700;font-size:.98rem;color:#6b5416;
+  box-shadow:0 0 12px rgba(233,196,106,.45)}
+.mota svg{opacity:.8}
+.bosco-vuoto{font-size:.87rem;color:var(--inchiostro-tenue);line-height:1.5}
+.raccolta{border-top:1px solid var(--carta-ombra);padding:14px 0 4px}
+.raccolta:first-child{border-top:none;padding-top:2px}
+.raccolta>h4{margin:0 0 9px;font-family:var(--display);font-size:1rem;display:flex;align-items:center;gap:9px}
+.raccolta>h4 button{font-size:.72rem;font-weight:700;color:var(--muschio-cupo);
+  background:rgba(127,163,108,.16);padding:4px 10px;border-radius:999px}
+.unita{display:flex;align-items:center;gap:11px;padding:7px 0}
+.unita .etichetta{flex:1;min-width:0;font-size:.88rem;text-align:left}
+.unita .etichetta b{display:block;font-weight:700}
+.unita .etichetta span{font-size:.75rem;color:var(--inchiostro-tenue)}
+.unita .avanzamento{width:min(120px,26vw);height:6px;border-radius:999px;background:var(--carta-ombra);overflow:hidden}
+.unita .avanzamento i{display:block;height:100%;background:linear-gradient(90deg,var(--muschio),var(--lanterna));border-radius:999px}
+.unita select{font-size:.74rem;padding:5px 7px;border-radius:8px;border:1px solid var(--carta-ombra);background:#fff}
+.spiriti{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:11px;margin-top:16px}
+.spirito{background:var(--carta);border-radius:var(--raggio-s);padding:13px 8px;text-align:center;
+  box-shadow:var(--ombra-morbida);position:relative;overflow:hidden}
+.spirito .tondo{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(127,163,108,.12);transition:background .3s}
+.spirito.t1 .tondo{background:rgba(110,169,191,.22)}
+.spirito.t2 .tondo{background:rgba(169,140,184,.26)}
+.spirito.t3 .tondo{background:radial-gradient(circle at 40% 35%,#f4dc9a,var(--lanterna));
+  box-shadow:0 0 16px rgba(233,196,106,.6)}
+.spirito.t0 svg{opacity:.3;filter:grayscale(1)}
+.spirito .nome{font-size:.72rem;font-weight:700;line-height:1.25;word-break:break-word;hyphens:auto}
+.spirito .quota{font-size:.68rem;color:var(--inchiostro-tenue);margin-top:3px}
+.spirito .quota b{color:var(--inchiostro);font-family:var(--display)}
+.spirito .avanzamento{height:4px;border-radius:999px;background:var(--carta-ombra);margin:5px 2px 0;overflow:hidden}
+.spirito .avanzamento i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--muschio),var(--lanterna))}
+.conto-raccolta{margin-left:auto;font-style:normal;font-size:.8rem;font-weight:700;color:var(--muschio-cupo)}
+.riassunto{margin:-4px 0 8px;font-size:.78rem;color:var(--inchiostro-tenue)}
+.barre{display:flex;align-items:flex-end;gap:5px;height:104px}
+.barre div{flex:1;background:linear-gradient(180deg,var(--muschio),var(--muschio-cupo));
+  border-radius:5px 5px 2px 2px;min-height:3px;position:relative}
+.barre div span{position:absolute;bottom:-19px;left:0;right:0;text-align:center;font-size:.65rem;color:var(--inchiostro-tenue)}
+.legenda{display:flex;flex-direction:column;gap:9px}
+.legenda div{display:flex;align-items:center;gap:9px;font-size:.87rem}
+.legenda i{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+.legenda b{margin-left:auto;font-family:var(--display)}
+.dove{font-size:.82rem;color:var(--inchiostro-tenue);line-height:1.5;margin:0 0 12px}
+.dove b{color:var(--inchiostro)}
+.coppia{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mite{padding:11px 10px;border-radius:var(--raggio-s);background:rgba(127,163,108,.16);
+  color:var(--muschio-cupo);font-weight:700;font-size:.84rem;transition:background .2s,transform .18s}
+.mite:hover{background:rgba(127,163,108,.3);transform:translateY(-2px)}
+.pericolo{margin-top:16px;padding:10px 14px;border-radius:var(--raggio-s);font-size:.84rem;font-weight:700;
+  color:var(--cachi);background:rgba(210,105,74,.1);width:100%}
+.riga{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;
+  border-top:1px solid var(--carta-ombra)}
+.riga:first-of-type{border-top:none}
+.riga label{font-size:.92rem;font-weight:700}
+.riga .nota{display:block;font-weight:400;font-size:.78rem;color:var(--inchiostro-tenue);margin-top:2px}
+.riga select,.riga input[type=number]{background:#fff;border:1px solid var(--carta-ombra);border-radius:10px;
+  padding:8px 11px;font-size:.89rem;min-width:118px}
+.interruttore{position:relative;width:50px;height:28px;border-radius:999px;background:var(--carta-ombra);
+  transition:background .25s;flex:0 0 auto}
+.interruttore::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .25s}
+.interruttore[aria-checked="true"]{background:var(--muschio)}
+.interruttore[aria-checked="true"]::after{transform:translateX(22px)}
+
+/* ------------------------------- congedo ------------------------------- */
+.congedo{text-align:center;padding:40px 22px}
+.congedo h2{font-family:var(--display);font-size:1.85rem;margin:16px 0 8px}
+.congedo p{color:var(--inchiostro-tenue);margin:0 auto;max-width:30rem;line-height:1.6}
+.bilancio{display:flex;justify-content:center;gap:24px;margin:24px 0 28px;flex-wrap:wrap}
+.bilancio div{text-align:center}
+.bilancio b{font-family:var(--display);font-size:1.65rem;display:block}
+.bilancio span{font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;color:var(--inchiostro-tenue)}
+.soglia{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:rgba(47,59,53,.32);backdrop-filter:blur(4px);overflow-y:auto}
+.pergamena-soglia{background:var(--carta);border-radius:26px;padding:30px 28px;max-width:520px;
+  width:100%;text-align:center;box-shadow:var(--ombra-alta);animation:emergi .5s ease both;margin:auto}
+.pergamena-soglia h2{font-family:var(--display);font-size:1.7rem;margin:10px 0 4px}
+.occhiello{margin:0 0 20px;font-size:.83rem;letter-spacing:.07em;text-transform:uppercase;color:var(--inchiostro-tenue)}
+.regole{list-style:none;margin:0 0 22px;padding:0;text-align:left;display:flex;flex-direction:column;gap:12px}
+.regole li{font-size:.9rem;line-height:1.5;padding-left:16px;border-left:3px solid var(--muschio-tenue)}
+.regole b{color:var(--muschio-cupo)}
+.minuta{margin:14px 0 0;font-size:.76rem;color:var(--inchiostro-tenue);line-height:1.45}
+.avviso{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:31;max-width:min(90vw,460px);
+  background:var(--inchiostro);color:var(--carta);padding:13px 20px;border-radius:999px;font-size:.85rem;
+  box-shadow:var(--ombra-alta);display:none;text-align:center}
+.avviso.visibile{display:block;animation:emergi .4s ease both}
+
+@media (max-width:640px){
+  .guscio{padding:0 14px 110px}
+  .paesaggio{height:214px;margin:4px -14px 0}
+  .scheda{padding:48px 16px 28px;border-radius:22px}
+  .giudizi{grid-template-columns:repeat(2,1fr)}
+  .partenze{grid-template-columns:1fr}
+  .scorciatoie{display:none}
+  .navigazione button{padding:8px 10px;font-size:.78rem}
+  .grado .titolo{max-width:38vw}
+  .grado .xp{max-width:38vw}
+  .sigillo{width:40px;height:40px}
+  .tacca{width:min(120px,32vw)}
+  .opzioni{grid-template-columns:1fr}
+  .unita{flex-wrap:wrap;gap:8px 11px;padding:10px 0;border-top:1px solid var(--carta-ombra)}
+  .unita:first-of-type{border-top:none}
+  .unita .etichetta{flex:1 0 100%}
+  .unita .avanzamento{flex:1;width:auto}
+  .stadio .nome{max-width:5.6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .insegna .simbolo{display:none}
+  .pergamena-soglia{padding:24px 20px;border-radius:22px}
+  .pergamena-soglia h2{font-size:1.45rem}
+  .regole li{font-size:.86rem}
+}
+@media (max-width:430px){
+  .grado .xp{display:none}
+  .grado .titolo{max-width:none}
+  .barra{gap:9px;padding:14px 0 4px;flex-wrap:wrap}
+  .navigazione{flex:1 0 100%;justify-content:space-between}
+  .navigazione button{flex:1;padding:8px 6px;font-size:.79rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  #polline{display:none}
+}
+</style>
+<style>
+/* ====================== adattamenti per l'app Android ======================
+   Margini di sicurezza sotto la barra di stato e la barra di navigazione
+   (a zero quando la pagina gira in un browser senza intagli), soppressione
+   del menù contestuale sui comandi e del bagliore di tocco. */
+.guscio{
+  padding-left:max(20px,env(safe-area-inset-left));
+  padding-right:max(20px,env(safe-area-inset-right));
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:calc(130px + env(safe-area-inset-bottom));
+}
+body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+button,.navigazione,.carta{-webkit-touch-callout:none}
+
+/* --------------- schermi stretti (Galaxy S26: 360 x 780 CSS px) ----------
+   Riduzione misurata di corpi e spaziature: la valle era disegnata per un
+   monitor e su un telefono da 6,3 pollici arrivava larga. */
+@media (max-width:400px){
+  .guscio{padding-left:max(13px,env(safe-area-inset-left));
+          padding-right:max(13px,env(safe-area-inset-right))}
+  .barra{padding:12px 0 4px;gap:8px}
+  .paesaggio{height:186px;margin:2px -13px 0}
+  .saluto{top:18px}
+  .saluto h1{font-size:clamp(1.6rem,6.4vw,2.1rem)}
+  .saluto p{font-size:.88rem}
+  /* due colonne piene invece di tre più un orfano nella riga successiva */
+  .conteggi{gap:9px;margin-top:-28px;grid-template-columns:repeat(2,1fr)}
+  .conteggio .etichetta{font-size:.68rem}
+  .conteggio{padding:12px 10px}
+  .conteggio .cifra{font-size:1.6rem}
+  .azione{padding:16px 16px;font-size:.95rem}
+  .partenze{gap:10px;margin-top:16px}
+
+  .contesto{font-size:.74rem}
+  .scheda{padding:42px 14px 24px;border-radius:20px;min-height:222px}
+  .testa-carta{top:12px;left:13px;right:13px}
+  .stimolo{font-size:clamp(1.8rem,7.2vw,2.5rem)}
+  .stimolo.latino{font-size:clamp(1.3rem,5.2vw,1.7rem)}
+  .risposta{padding-top:16px}
+  .risposta li{font-size:1.02rem}
+  .risposta li.coreano{font-size:clamp(1.5rem,6.2vw,2rem)}
+  .digita{margin-top:16px}
+  .digita input{padding:11px 12px;font-size:1.06rem}
+  .indizi{margin-top:16px}
+  .chiedi{padding:9px 16px;font-size:.82rem}
+  .svela{padding:15px;font-size:.95rem}
+  .giudizi{gap:8px}
+  .giudizio{padding:11px 5px}
+  .giudizio .voce{font-size:.85rem}
+  .comandi{margin-top:14px}
+}
+
+/* ----------------------- tastiera a schermo aperta -----------------------
+   Su Android la finestra non si ridimensiona più (Android 15 impone il
+   disegno a tutto schermo e ignora adjustResize), quindi la tastiera copre
+   la parte bassa della pagina: mentre si digita la risposta lo stimolo
+   finiva fuori campo. Con il campo attivo la vista si stringe all'osso —
+   testata, sentiero e riga di contesto spariscono — e il fondo del guscio
+   si solleva dell'altezza effettiva della tastiera, misurata dal
+   visualViewport. */
+.guscio{padding-bottom:calc(104px + env(safe-area-inset-bottom) + var(--tastiera,0px))}
+body.tastiera .barra,
+body.tastiera .contesto,
+body.tastiera .sentiero,
+body.tastiera #polline{display:none}
+body.tastiera .guscio{padding-top:6px;padding-bottom:calc(var(--tastiera,0px) + 16px)}
+body.tastiera .vista{animation:none}
+body.tastiera .scheda{min-height:0;margin-top:0;padding:32px 14px 16px;border-radius:18px}
+body.tastiera .testa-carta{top:10px}
+body.tastiera .stimolo{font-size:clamp(1.55rem,6vw,2rem)}
+body.tastiera .digita{margin-top:14px}
+body.tastiera .indizi{margin-top:12px}
+body.tastiera .comandi{margin-top:10px}
+body.tastiera .svela{padding:13px}
+body.tastiera .scorciatoie{display:none}
+</style>
+<style>
+/* ======================================================================
+   AGGIUNTE: editor delle carte, quaderno operativo, tema notturno.
+   ====================================================================== */
+.tema-rapido{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(253,248,236,.75);box-shadow:var(--ombra-morbida);color:var(--muschio-cupo);
+  transition:transform .2s,background .2s}
+.tema-rapido:hover{transform:rotate(-12deg) scale(1.06)}
+.tema-rapido svg{width:19px;height:19px}
+
+.mini-comandi{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini-comandi button{font-size:.78rem;font-weight:700;color:var(--inchiostro-tenue);padding:7px 13px;
+  border-radius:999px;transition:background .2s,color .2s}
+.mini-comandi button:hover{background:rgba(127,163,108,.16);color:var(--muschio-cupo)}
+
+.strumenti-quaderno{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px}
+.strumenti-quaderno .mite{flex:0 0 auto;padding:10px 16px}
+.strumenti-quaderno select{flex:1;min-width:170px;background:var(--carta);border:1px solid var(--carta-ombra);
+  border-radius:999px;padding:10px 14px;font-size:.84rem;box-shadow:var(--ombra-morbida)}
+.voce{cursor:pointer}
+.giudizio .voce{background:none;box-shadow:none;border:0;padding:0;border-radius:0;width:auto;cursor:inherit;text-align:center}
+.scelta-indizi input,.spunta input{width:auto;margin:0;accent-color:var(--muschio)}
+.voce.sospesa{opacity:.62}
+.voce.aperta{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.marchi{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.marchio{font-size:.64rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;
+  border-radius:999px;background:rgba(127,163,108,.16);color:var(--muschio-cupo)}
+.marchio.sosp{background:rgba(169,140,184,.2);color:var(--glicine)}
+.marchio.segn{background:rgba(210,105,74,.14);color:var(--cachi)}
+.azioni-voce{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 12px;margin:-8px 0 0;
+  background:var(--carta);border-radius:0 0 var(--raggio-s) var(--raggio-s);box-shadow:var(--ombra-morbida);
+  border-left:4px solid var(--carta-ombra);animation:emergi .25s ease both}
+.azioni-voce button{font-size:.8rem;font-weight:800;padding:8px 13px;border-radius:999px;
+  background:rgba(127,163,108,.16);color:var(--muschio-cupo)}
+.azioni-voce button.forte{background:var(--cachi);color:#fff}
+.azioni-voce button:hover{filter:brightness(1.06)}
+.vuoto .mite{margin-top:14px}
+
+.soglia.editor{align-items:start}
+.modulo{text-align:left;max-width:560px}
+.modulo h2{text-align:center}
+.modulo .occhiello{text-align:center}
+.campo{display:block;margin:0 0 13px;font-size:.84rem;font-weight:800;color:var(--inchiostro)}
+.campo .nota{font-weight:400;color:var(--inchiostro-tenue);font-size:.76rem}
+.campo input:not([type=radio]):not([type=checkbox]),.campo textarea,.campo select{display:block;width:100%;margin-top:5px;font:inherit;font-weight:400;
+  font-size:.95rem;color:var(--inchiostro);background:#fff;border:1px solid var(--carta-ombra);
+  border-radius:11px;padding:10px 12px;resize:vertical}
+#ed-k{font-family:var(--coreano);font-size:1.25rem;font-weight:700}
+fieldset.campo{border:1px solid var(--carta-ombra);border-radius:13px;padding:10px 12px 4px}
+fieldset.campo legend{padding:0 6px}
+.scelta-indizi{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 10px;font-weight:600}
+.scelta-indizi label,.spunta{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;cursor:pointer}
+.spunta{margin:0 14px 12px 0}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modulo .coppia{margin-top:6px}
+.modulo .coppia .azione{padding:12px;font-size:.95rem;box-shadow:none}
+.modulo .minuta{text-align:left;margin:0 0 10px}
+@media (max-width:480px){ .due{grid-template-columns:1fr} }
+
+/* -------------------------------- notte --------------------------------- */
+:root[data-tema="notte"]{
+  --cielo-alto:#0d1820; --cielo-basso:#121f1a;
+  --muschio:#86b072; --muschio-cupo:#9cc7a6; --muschio-tenue:#3a5244;
+  --carta:#1a2420; --carta-ombra:#2d3a34;
+  --inchiostro:#e7e2d3; --inchiostro-tenue:#9eada3;
+  --lanterna:#e9c46a; --cachi:#e5805f; --glicine:#bca4cc; --acqua:#86bfd2;
+  --ombra-morbida:0 10px 30px -12px rgba(0,0,0,.6), 0 2px 6px -2px rgba(0,0,0,.45);
+  --ombra-alta:0 24px 50px -20px rgba(0,0,0,.75);
+  color-scheme:dark;
+}
+[data-tema="notte"] body::after{background:radial-gradient(120% 90% at 50% 6%,transparent 50%,rgba(0,0,0,.35) 100%)}
+[data-tema="notte"] .conteggio,[data-tema="notte"] .pannello,[data-tema="notte"] .pergamena,
+[data-tema="notte"] .scheda,[data-tema="notte"] .giudizio,[data-tema="notte"] .domanda{border-color:rgba(255,255,255,.05)}
+[data-tema="notte"] .navigazione,[data-tema="notte"] .tema-rapido{background:rgba(26,36,32,.85)}
+[data-tema="notte"] .navigazione button[aria-current="true"]{background:#3d6149;color:#f3efe2}
+[data-tema="notte"] .tacca,[data-tema="notte"] .clessidra{background:rgba(255,255,255,.08)}
+[data-tema="notte"] .altro{background:rgba(26,36,32,.85)}
+[data-tema="notte"] .azione,[data-tema="notte"] .svela{background:#3a5c45;color:#f3efe2}
+[data-tema="notte"] .azione:hover{background:#44694f}
+[data-tema="notte"] .azione[disabled]{background:#26342d;color:#7d8f84}
+[data-tema="notte"] .azione.radura{background:linear-gradient(135deg,#9b6531,#b4523a)}
+[data-tema="notte"] .digita input,[data-tema="notte"] .riga select,[data-tema="notte"] .riga input[type=number],
+[data-tema="notte"] .unita select,[data-tema="notte"] .campo input:not([type=radio]):not([type=checkbox]),[data-tema="notte"] .campo textarea,
+[data-tema="notte"] .campo select{background:#111916;color:var(--inchiostro)}
+[data-tema="notte"] .scheda::before{background:radial-gradient(120% 80% at 50% 0%,rgba(110,169,191,.10),transparent 60%)}
+[data-tema="notte"] .scheda.abitata{background:linear-gradient(180deg,#2a281c,#201f17)}
+[data-tema="notte"] .verso{color:#cdb6da}
+[data-tema="notte"] .chiedi{color:#f0d48a}
+[data-tema="notte"] .volatile{text-shadow:0 2px 8px rgba(0,0,0,.7)}
+[data-tema="notte"] .soglia{background:rgba(0,0,0,.55)}
+[data-tema="notte"] .paesaggio svg,[data-tema="notte"] .congedo svg{filter:brightness(.5) saturate(.7) hue-rotate(-8deg)}
+[data-tema="notte"] .sigillo circle:first-child{fill:var(--carta);stroke:var(--muschio-tenue)}
+[data-tema="notte"] .altoparlante svg{stroke:var(--muschio-cupo)}
+[data-tema="notte"] .pwa-invito{background:rgba(26,36,32,.95)}
+[data-tema="notte"] .interruttore::after{background:#e7e2d3}
+[data-tema="notte"] .azioni-voce button.forte{color:#1a2420}
+</style>
+<script>
+/* Il tema va deciso prima del primo disegno, altrimenti di notte la pagina
+   lampeggia chiara: si legge la sola impostazione dal salvataggio locale. */
+(function(){
+  var t = "auto";
+  try{ var o = JSON.parse(localStorage.getItem("valle-coreano:v2") || "null"); if(o && o.imp && o.imp.tema) t = o.imp.tema; }catch(e){}
+  if(t === "auto") t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "notte" : "giorno";
+  document.documentElement.setAttribute("data-tema", t);
+})();
+</script>
+</head>
+<body>
+<div id="polline" aria-hidden="true"></div>
+<div class="guscio">
+  <header class="barra">
+    <div class="grado">
+      <div class="sigillo">
+        <svg viewBox="0 0 46 46" aria-hidden="true">
+          <circle cx="23" cy="23" r="21" fill="#fdf8ec" stroke="#c3d8b8" stroke-width="2"/>
+          <circle cx="23" cy="23" r="21" fill="none" stroke="#e9c46a" stroke-width="3"
+                  stroke-linecap="round" id="anello" stroke-dasharray="0 132" transform="rotate(-90 23 23)"/>
+        </svg>
+        <b id="cifra-livello">1</b>
+      </div>
+      <div>
+        <span class="titolo" id="titolo-grado">Viandante</span>
+        <span class="xp" id="conto-xp">0 semi di luce</span>
+        <div class="tacca"><i id="tacca-xp" style="width:0"></i></div>
+      </div>
+    </div>
+    <button class="tema-rapido" id="tema-rapido" type="button" aria-label="Cambia tema"></button>
+    <nav class="navigazione" aria-label="Sezioni">
+      <button data-vista="valle" aria-current="true">Valle</button>
+      <button data-vista="quaderno">Quaderno</button>
+      <button data-vista="santuario">Santuario</button>
+    </nav>
+  </header>
+
+  <!-- =============================== VALLE =============================== -->
+  <section id="v-valle" class="vista attiva">
+    <div class="paesaggio">
+      <div class="saluto">
+        <h1 id="titolo-valle">Buongiorno</h1>
+        <p id="sottotitolo-valle">Il sentiero è pronto.</p>
+      </div>
+      <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="g-lontano" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c3d8b8"/><stop offset="100%" stop-color="#a9c8a4"/></linearGradient>
+          <linearGradient id="g-vicino" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8fb37a"/><stop offset="100%" stop-color="#6d9160"/></linearGradient>
+        </defs>
+        <circle cx="648" cy="56" r="30" fill="#fdf8ec" opacity=".85"/>
+        <circle cx="648" cy="56" r="42" fill="#e9c46a" opacity=".2"/>
+        <g fill="#fdf8ec" opacity=".7">
+          <ellipse cx="150" cy="82" rx="50" ry="16"/><ellipse cx="194" cy="75" rx="32" ry="13"/>
+          <ellipse cx="524" cy="50" rx="38" ry="12"/><ellipse cx="558" cy="45" rx="24" ry="10"/>
+        </g>
+        <path d="M0 150c90-44 170-50 250-16s150 44 250 10 210-32 300 6v260H0z" fill="url(#g-lontano)"/>
+        <path d="M0 198c110-38 180-28 268 4s176 38 272 4 180-28 260 10v260H0z" fill="url(#g-vicino)"/>
+        <path d="M330 198c-6 38-40 56-96 70h250c-70-16-102-34-108-70z" fill="#fdf8ec" opacity=".45"/>
+        <g stroke="#4c6a52" stroke-width="2.4" fill="none" opacity=".5">
+          <path d="M92 206v-24"/><path d="M92 189l-10-9M92 195l11-10"/>
+          <path d="M712 210v-26"/><path d="M712 192l-12-11M712 198l13-12"/>
+        </g>
+        <!-- elementi che compaiono man mano che la valle viene coltivata -->
+        <g id="crescita">
+          <g class="cresce" data-soglia="4" stroke="#4c6a52" stroke-width="2.2" fill="none" opacity=".5">
+            <path d="M188 202v-21"/><path d="M188 187l-9-8M188 192l10-9"/>
+            <path d="M602 208v-22"/><path d="M602 192l-9-8M602 197l10-9"/>
+          </g>
+          <g class="cresce" data-soglia="10" fill="#fdf8ec">
+            <circle cx="250" cy="192" r="3.2"/><circle cx="268" cy="197" r="2.6"/>
+            <circle cx="516" cy="204" r="3"/><circle cx="536" cy="208" r="2.4"/>
+            <circle cx="330" cy="200" r="2.8"/>
+          </g>
+          <g class="cresce" data-soglia="20" fill="#e9c46a">
+            <circle cx="292" cy="196" r="2.6"/><circle cx="308" cy="202" r="2.2"/>
+            <circle cx="470" cy="203" r="2.6"/><circle cx="452" cy="208" r="2.2"/>
+          </g>
+          <g class="cresce" data-soglia="32" stroke="#d2694a" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M356 196h92"/><path d="M366 196v8M438 196v8"/>
+          </g>
+          <g class="cresce" data-soglia="46">
+            <circle cx="152" cy="168" r="4.6" fill="#e9c46a" opacity=".55"/>
+            <circle cx="152" cy="168" r="2.2" fill="#fdf8ec"/>
+            <circle cx="654" cy="176" r="4.6" fill="#e9c46a" opacity=".55"/>
+            <circle cx="654" cy="176" r="2.2" fill="#fdf8ec"/>
+          </g>
+          <g class="cresce" data-soglia="62" fill="#4c6a52" opacity=".85">
+            <path d="M556 214c0-7 5-11 11-11s11 4 11 11z"/>
+            <path d="M558 204l-3-7 7 3M576 204l3-7-7 3"/>
+            <circle cx="563" cy="209" r="1" fill="#fdf8ec"/><circle cx="571" cy="209" r="1" fill="#fdf8ec"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="conteggi">
+      <div class="conteggio ripasso"><b class="cifra" id="n-ripasso">0</b><span class="etichetta">da ripassare</span></div>
+      <div class="conteggio nuove"><b class="cifra" id="n-nuove">0</b><span class="etichetta">semi nuovi</span></div>
+      <div class="conteggio fiori"><b class="cifra" id="n-fiori">0</b><span class="etichetta">parole in fiore</span></div>
+      <div class="conteggio serie"><b class="cifra" id="n-serie">0</b><span class="etichetta">giorni di fila</span></div>
+    </div>
+
+    <div class="partenze">
+      <button class="azione" id="avvia">Cammina nel sentiero<small id="sotto-avvia">ripasso a intervalli</small></button>
+      <button class="azione radura" id="avvia-sfida">Corri nella radura<small id="sotto-sfida">sfida a tempo · 60 s</small></button>
+    </div>
+
+    <div class="pannello">
+      <h2>Prove del giorno</h2>
+      <p class="guida" id="guida-missioni">Tre prove, rinnovate ogni mattina.</p>
+      <div id="missioni"></div>
+    </div>
+
+    <div class="pannello">
+      <h2>Regole del cammino</h2>
+      <p class="guida">Valgono da subito e restano salvate.</p>
+      <div class="riga">
+        <label for="sel-verso">Verso delle carte
+          <span class="nota">La produzione (italiano → coreano) è la prova più esigente.</span></label>
+        <select id="sel-verso">
+          <option value="misto">Riconoscimento, poi produzione</option>
+          <option value="rico">Solo riconoscimento</option>
+          <option value="prod">Solo produzione</option>
+        </select>
+      </div>
+      <div class="riga">
+        <label for="sel-categoria">Regione della valle
+          <span class="nota">Restringe la sessione a un campo lessicale.</span></label>
+        <select id="sel-categoria"></select>
+      </div>
+      <div class="riga">
+        <label for="num-nuove">Semi nuovi al giorno
+          <span class="nota">Fino a 10.000 al giorno: ogni parola nuova genera una decina di ripassi futuri.</span></label>
+        <input type="number" id="num-nuove" min="0" max="10000" step="5">
+      </div>
+      <div class="riga">
+        <label for="sel-tema">Luce della valle
+          <span class="nota">Diurna, notturna o come il sistema del dispositivo.</span></label>
+        <select id="sel-tema">
+          <option value="auto">Come il sistema</option>
+          <option value="giorno">Diurna</option>
+          <option value="notte">Notturna</option>
+        </select>
+      </div>
+      <div class="riga">
+        <label for="int-digitazione">Scrivere la risposta in hangul
+          <span class="nota">Solo nelle carte di produzione: il richiamo scritto fissa la forma.</span></label>
+        <button class="interruttore" id="int-digitazione" role="switch" aria-checked="false" aria-label="Scrivere la risposta in hangul"></button>
+      </div>
+      <div class="riga">
+        <label for="int-suoni">Suoni della valle
+          <span class="nota">Brevi note al posto di campanelli invadenti.</span></label>
+        <button class="interruttore" id="int-suoni" role="switch" aria-checked="true" aria-label="Suoni"></button>
+      </div>
+      <div class="riga">
+        <label for="int-voce">Pronuncia automatica
+          <span class="nota">Richiede una voce coreana installata nel sistema.</span></label>
+        <button class="interruttore" id="int-voce" role="switch" aria-checked="false" aria-label="Pronuncia automatica"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SENTIERO ============================= -->
+  <section id="v-sentiero" class="vista">
+    <div class="sentiero" aria-hidden="true">
+      <svg viewBox="0 0 400 32" preserveAspectRatio="none">
+        <path d="M4 24C80 6 150 28 210 15s130-15 186 5" stroke="#c3d8b8" stroke-width="3"
+              fill="none" stroke-linecap="round" stroke-dasharray="1 7"/>
+        <g class="lanterna" id="lanterna" transform="translate(4,24)">
+          <circle r="9" fill="#e9c46a" opacity=".3"/>
+          <circle r="4.2" fill="#fdf8ec" stroke="#d2694a" stroke-width="1.4"/>
+        </g>
+      </svg>
+    </div>
+    <div class="contesto">
+      <span id="posizione-coda">—</span>
+      <span class="catena" id="catena"><span id="catena-n">×1</span></span>
+      <span class="verso" id="etichetta-verso">riconoscimento</span>
+    </div>
+
+    <article class="scheda" id="scheda">
+      <div class="testa-carta"><span class="insegna"><span class="simbolo" id="simbolo-categoria"></span><span class="regione" id="nome-categoria"></span><span class="sigla-u" id="sigla-unita"></span></span>
+      <span class="stadio">
+        <span class="nome" id="nome-stadio"></span>
+        <span id="glifo-stadio"></span>
+        <button class="altoparlante" id="pronuncia" title="Ascolta" aria-label="Ascolta la pronuncia">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4c6a52" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+          </svg>
+        </button>
+      </span></div>
+      <div class="alone" id="alone-spirito" hidden aria-hidden="true"></div>
+      <p class="stimolo" id="stimolo">—</p>
+      <div class="digita" id="zona-digitazione" hidden>
+        <input type="text" id="campo-risposta" lang="ko" autocomplete="off" autocapitalize="off"
+               spellcheck="false" placeholder="scrivi in hangul" aria-label="Scrivi la risposta in hangul">
+      </div>
+      <div class="indizi" id="indizi">
+        <button class="chiedi" id="chiedi">
+          <span>Chiedi alle lucciole</span>
+          <span class="lucciole" id="lucciole"><i></i><i></i><i></i></span>
+        </button>
+        <div id="pila-indizi"></div>
+      </div>
+      <div class="risposta" id="risposta" hidden></div>
+    </article>
+
+    <div class="comandi">
+      <button class="svela" id="svela">Mostra la risposta</button>
+      <div class="giudizi" id="giudizi" hidden>
+        <button class="giudizio" data-voto="0"><b class="voce">Persa</b><span class="quando" data-q="0"></span></button>
+        <button class="giudizio" data-voto="1"><b class="voce">A stento</b><span class="quando" data-q="1"></span></button>
+        <button class="giudizio" data-voto="2"><b class="voce">Colta</b><span class="quando" data-q="2"></span></button>
+        <button class="giudizio" data-voto="3"><b class="voce">Al volo</b><span class="quando" data-q="3"></span></button>
+      </div>
+      <button class="scarta" id="gia-nota" hidden>Questa parola la so già</button>
+      <div class="mini-comandi">
+        <button id="annulla" hidden>↶ Annulla l'ultimo giudizio</button>
+        <button id="modifica-carta">Modifica la carta</button>
+        <button id="sospendi-carta">Sospendi la carta</button>
+      </div>
+      <p class="scorciatoie">Spazio per svelare · 1 2 3 4 per giudicare · I per un indizio · Z per annullare · E per modificare · Esc per uscire</p>
+    </div>
+  </section>
+
+  <!-- =============================== RADURA ============================== -->
+  <section id="v-radura" class="vista">
+    <div class="testata-sfida">
+      <span>Punti <b id="punti-sfida">0</b></span>
+      <span id="catena-sfida">—</span>
+      <span>Record <b id="record-sfida">0</b></span>
+    </div>
+    <div class="clessidra"><i id="tempo-sfida" style="width:100%"></i></div>
+    <div class="domanda">
+      <p class="traccia" id="traccia-sfida">che cosa significa</p>
+      <p class="quesito" id="quesito">—</p>
+    </div>
+    <div class="opzioni" id="opzioni"></div>
+    <p class="scorciatoie">1 2 3 4 per rispondere · Esc per uscire</p>
+  </section>
+
+  <!-- ============================== CONGEDO ============================== -->
+  <section id="v-congedo" class="vista">
+    <div class="congedo">
+      <svg width="120" height="86" viewBox="0 0 120 86" aria-hidden="true">
+        <path d="M0 58c20-24 38-28 56-12s34 18 64-6v46H0z" fill="#8fb37a"/>
+        <circle cx="30" cy="24" r="5" fill="#e9c46a" opacity=".8"/>
+        <circle cx="74" cy="14" r="3.5" fill="#e9c46a" opacity=".6"/>
+        <circle cx="96" cy="32" r="4.5" fill="#e9c46a" opacity=".7"/>
+      </svg>
+      <h2 id="titolo-congedo">Sessione conclusa</h2>
+      <p id="testo-congedo"></p>
+      <div class="bilancio" id="bilancio"></div>
+      <button class="azione" id="torna-valle" style="max-width:320px;margin:0 auto">Torna alla valle</button>
+    </div>
+  </section>
+
+  <!-- ============================== QUADERNO ============================= -->
+  <section id="v-quaderno" class="vista">
+    <div class="filtri">
+      <input type="search" id="cerca" placeholder="Cerca in italiano, inglese o hangul · tocca una parola per le azioni" aria-label="Cerca">
+      <select id="filtro-categoria" aria-label="Filtra per regione"></select>
+      <select id="filtro-stato" aria-label="Filtra per stadio">
+        <option value="tutte">Tutti gli stadi</option>
+        <option value="0">Seme · mai vista</option>
+        <option value="1">Germoglio · in apprendimento</option>
+        <option value="2">Foglia · fresca</option>
+        <option value="3">Fiore · consolidata</option>
+        <option value="4">Frutto · radicata</option>
+        <option value="segnalate">Segnalate «non la so»</option>
+        <option value="sospese">Sospese</option>
+        <option value="mie">Le mie carte</option>
+        <option value="modificate">Modificate</option>
+        <option value="eliminate">Eliminate</option>
+      </select>
+    </div>
+    <div class="strumenti-quaderno">
+      <button class="mite" id="nuova-carta">+ Aggiungi carta</button>
+      <select id="azione-massa" aria-label="Azioni sull'elenco">
+        <option value="">Azioni sulle parole filtrate…</option>
+        <option value="sospendi">Sospendi tutte</option>
+        <option value="riattiva">Riattiva tutte</option>
+        <option value="nonso">Segna tutte «non la so»</option>
+      </select>
+    </div>
+    <p class="scorciatoie" id="riepilogo-quaderno" style="margin-bottom:12px"></p>
+    <div class="elenco" id="elenco"></div>
+    <button class="altro" id="mostra-altro" hidden>Mostra altre 120 parole</button>
+  </section>
+
+  <!-- ============================= SANTUARIO ============================= -->
+  <section id="v-santuario" class="vista">
+    <div class="pannello" style="margin-top:18px">
+      <h2>Il bosco degli spiriti</h2>
+      <p class="guida" id="guida-bosco">Una carta di ripasso su venti nasconde uno spirito smarrito: liberarlo vale tre volte il richiamo.</p>
+      <div class="bosco" id="bosco"></div>
+    </div>
+
+    <div class="pannello">
+      <h2>Raccolte e gruppi</h2>
+      <p class="guida">Raccolte e gruppi vengono dal lessico caricato (<code>lessico.js</code>); le carte create da te stanno in «Le mie carte». Sotto ogni titolo, le parole ripassate su quelle del gruppo. Tocca un titolo per rinominarlo, o sposta un gruppo in un'altra raccolta.</p>
+      <div id="raccolte"></div>
+    </div>
+
+    <div class="pannello">
+      <h2>Spiriti delle regioni</h2>
+      <p class="guida">Ogni regione ha il suo spirito: si desta quando le sue parole fioriscono. Sotto il nome, le parole ripassate su quelle della regione.</p>
+      <div class="spiriti" id="spiriti"></div>
+    </div>
+    <div class="griglia">
+      <div class="pergamena">
+        <h3>Il bosco delle parole</h3>
+        <div class="legenda" id="legenda-stadi"></div>
+      </div>
+      <div class="pergamena">
+        <h3>Carte in arrivo</h3>
+        <div class="barre" id="previsione"></div>
+      </div>
+      <div class="pergamena">
+        <h3>Cronaca</h3>
+        <div class="legenda" id="cronaca"></div>
+      </div>
+      <div class="pergamena">
+        <h3>Il salvataggio</h3>
+        <p class="dove" id="dove-salvato">—</p>
+        <div class="coppia">
+          <button class="mite" id="esporta">Esporta salvataggio</button>
+          <button class="mite" id="importa">Carica salvataggio</button>
+        </div>
+        <input type="file" id="file-salvataggio" accept="application/json,.json" hidden>
+        <p class="dove">Il file esportato serve a spostare la partita su un altro dispositivo o a rimetterla al suo posto se la memoria del browser viene ripulita.</p>
+        <button class="pericolo" id="azzera">Azzera tutti i progressi</button>
+      </div>
+      <div class="pergamena" id="pwa-pergamena" hidden>
+        <h3>L'applicazione</h3>
+        <p class="dove" id="pwa-stato">—</p>
+        <button class="mite" id="pwa-installa" style="width:100%">Installa sul dispositivo</button>
+        <p class="dove" id="pwa-istruzioni" style="margin:12px 0 0" hidden></p>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="soglia" id="soglia" hidden>
+  <div class="pergamena-soglia" role="dialog" aria-modal="true" aria-labelledby="soglia-titolo">
+    <svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--muschio)">
+      <circle cx="12" cy="12" r="2.4" stroke="currentColor" fill="none" stroke-width="1.4"/>
+      <path d="M12 9.6c0-2.6 1-3.9 3-3.9.4 2.6-.6 3.9-3 3.9zM14.4 12c2.6 0 3.9 1 3.9 3-2.6.4-3.9-.6-3.9-3zM12 14.4c0 2.6-1 3.9-3 3.9-.4-2.6.6-3.9 3-3.9zM9.6 12c-2.6 0-3.9-1-3.9-3 2.6-.4 3.9.6 3.9 3z"
+            stroke="currentColor" fill="none" stroke-width="1.4" stroke-linejoin="round"/>
+    </svg>
+    <h2 id="soglia-titolo">La valle delle parole</h2>
+    <p class="occhiello" id="occhiello-soglia">Parole di coreano</p>
+    <ul class="regole">
+      <li><b>Cammina nel sentiero.</b> Le carte tornano quando stai per dimenticarle: giudicare con sincerità è ciò che fa funzionare il metodo, non un voto su di te.</li>
+      <li><b>Chiedi alle lucciole.</b> Fino a tre indizi per carta, dal più vago al più esplicito. Costano qualche seme di luce, molto meno di una risposta persa.</li>
+      <li><b>Ogni parola cresce.</b> Da seme a frutto, man mano che regge intervalli più lunghi. Le regioni della valle hanno spiriti che si destano quando le loro parole fioriscono.</li>
+      <li><b>Il quaderno è tuo.</b> Segna le parole che non sai, sospendi quelle che ti bloccano, correggi o crea carte, con o senza indizi.</li>
+      <li><b>Corri nella radura</b> quando hai poco tempo: sessanta secondi a risposta multipla, senza toccare gli intervalli di ripasso.</li>
+    </ul>
+    <button class="azione" id="varca">Entra nella valle</button>
+    <p class="minuta">I progressi restano su questo dispositivo, in questo browser. Dal Santuario puoi esportarli in un file.</p>
+  </div>
+</div>
+<div class="soglia editor" id="editor" hidden>
+  <form class="pergamena-soglia modulo" id="modulo-carta" role="dialog" aria-modal="true" aria-labelledby="editor-titolo" novalidate>
+    <h2 id="editor-titolo">Nuova carta</h2>
+    <p class="occhiello" id="editor-occhiello">—</p>
+    <label class="campo">Coreano
+      <input id="ed-k" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="es. 산책하다"></label>
+    <label class="campo">Significati <span class="nota">uno per riga; il primo è quello mostrato nella radura</span>
+      <textarea id="ed-s" rows="3" placeholder="Passeggiare"></textarea></label>
+    <label class="campo">Nota <span class="nota">facoltativa, compare dopo la risposta</span>
+      <textarea id="ed-n" rows="2"></textarea></label>
+    <div class="due">
+      <label class="campo">Regione
+        <input id="ed-c" list="ed-categorie" autocomplete="off" placeholder="Le mie parole"></label>
+      <label class="campo">Gruppo
+        <select id="ed-u"></select></label>
+    </div>
+    <datalist id="ed-categorie"></datalist>
+    <fieldset class="campo">
+      <legend>Indizi delle lucciole</legend>
+      <div class="scelta-indizi">
+        <label><input type="radio" name="ed-ind" value="auto" checked> automatici</label>
+        <label><input type="radio" name="ed-ind" value="miei"> scritti da me</label>
+        <label><input type="radio" name="ed-ind" value="no"> nessun indizio</label>
+      </div>
+      <div id="ed-miei" hidden>
+        <label class="campo">Riconoscimento (coreano → italiano) <span class="nota">fino a tre, uno per riga, dal più vago</span>
+          <textarea id="ed-ir" rows="3"></textarea></label>
+        <label class="campo">Produzione (italiano → coreano) <span class="nota">fino a tre, uno per riga</span>
+          <textarea id="ed-ip" rows="3"></textarea></label>
+        <p class="minuta">Se un riquadro resta vuoto, per quel verso valgono gli indizi automatici.</p>
+      </div>
+    </fieldset>
+    <label class="spunta"><input type="checkbox" id="ed-subito"> Studiala subito</label>
+    <label class="spunta"><input type="checkbox" id="ed-sosp"> Sospesa (fuori dal ripasso)</label>
+    <div class="coppia">
+      <button type="button" class="mite" id="ed-chiudi">Annulla</button>
+      <button type="submit" class="azione" id="ed-salva">Salva</button>
+    </div>
+    <button type="button" class="mite" id="ed-ripristina" style="width:100%;margin-top:10px" hidden>Ripristina la versione del lessico</button>
+    <button type="button" class="pericolo" id="ed-elimina" hidden>Elimina la carta</button>
+  </form>
+</div>
+<div class="avviso" id="avviso" role="status"></div>
+
+<script src="lessico.js"></script>
+<script>
+"use strict";
+/* ======================================================================
+   LA VALLE DELLE PAROLE — nucleo
+   Vocabolario coreano normalizzato · ripetizione dilazionata (SM-2)
+   con impianto ludico: stadi di crescita, indizi, prove, spiriti.
+   ====================================================================== */
+
+
+/* ----------------------------- gruppi e raccolte ---------------------------
+   DATI, UNITA, RACCOLTE, ORDINE_RACCOLTE, ORIGINARIE, RITIRATI, GEMELLO e
+   PARTITA_INCORPORATA vengono da lessico.js, caricato prima di questo script.
+   ------------------------------------------------------------------------ */
+const N_RACCOLTE = RACCOLTE.length;
+const nomeUnitaDefault = k => UNITA[k].t;
+const nomeRaccoltaDefault = j => RACCOLTE[j] || ("Raccolta " + (j+1));
+/* Sigla del gruppo mostrata sulle carte e nel quaderno: il suo nome. */
+const siglaUnita = k => {
+  return UNITA[k].t;
+};
+const nomeUnita  = k => (S.nomi && S.nomi.u && S.nomi.u[k]) || nomeUnitaDefault(k);
+const nomeRaccolta = j => (S.nomi && S.nomi.v && S.nomi.v[j]) || nomeRaccoltaDefault(j);
+const raccoltaDi   = k => (S.nomi && S.nomi.a && S.nomi.a[k] != null) ? S.nomi.a[k] : UNITA[k].v;
+/* --------------------------- vocabolario vivo ----------------------------
+   DATI non viene mai toccato: gli indici dei lemmi del lessico sono le chiavi
+   dei progressi ("i|v") e devono restare fermi. Le modifiche dell'utente
+   vivono nel salvataggio, sopra il vocabolario:
+     S.mod[i]  correzioni ai lemmi del lessico (solo i campi cambiati)
+     S.via[i]  lemmi del lessico eliminati (ripristinabili, progressi conservati)
+     S.mie     carte create dall'utente, con indici da BASE_MIE in su
+     S.sosp[i] carte sospese: fuori dal ripasso finché non vengono riattivate
+     S.segn[i] parole segnalate «non la so» dal quaderno (data della segnalazione)
+   Un campo facoltativo `ind` ({r:[…], p:[…]}) porta gli indizi scritti a mano;
+   `noInd` toglie del tutto le lucciole dalla carta.
+   ------------------------------------------------------------------------ */
+const BASE_MIE = 100000;
+const U_MIE = UNITA.length;
+UNITA.push({ t:"Le mie carte", v:Math.max(0, RACCOLTE.length - 1) });
+const rangoRaccolta = j => { const r = ORDINE_RACCOLTE.indexOf(RACCOLTE[j]); return r < 0 ? 100 + j : r; };
+const rangoUnita = k => k === U_MIE ? 1e6 : k;
+let CATEGORIE = [], INDICE_CAT = {}, INDICE_UNITA = {}, ATTIVI = [], ATTIVO = new Set(), MIE = new Map();
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const unitaReale = u => (u === "mie" || u == null || !UNITA[u]) ? U_MIE : u;
+function lemma(i){
+  if(i >= BASE_MIE){
+    const m = MIE.get(i);
+    return m ? { ...m, u:unitaReale(m.u) } : null;
+  }
+  const d = DATI[i];
+  if(!d) return null;
+  const o = S.mod && S.mod[i];
+  return o ? { ...d, ...o, u:o.u == null ? d.u : unitaReale(o.u) } : d;
+}
+const sospesa = i => !!(S.sosp && S.sosp[i]);
+const eliminata = i => i < BASE_MIE ? !!(S.via && S.via[i]) : !MIE.has(i);
+function riportaGemelli(){
+  if(!S.riportate || typeof S.riportate !== "object") S.riportate = {};
+  for(const r in GEMELLO){
+    if(S.riportate[r]) continue;
+    const g = GEMELLO[r];
+    for(const v of ["r","p"]){
+      const x = S.c[r + "|" + v], y = S.c[g + "|" + v];
+      if(x && (!y || x.i > y.i)) S.c[g + "|" + v] = { ...x };
+    }
+    S.riportate[r] = 1;
+  }
+}
+function ricostruisci(){
+  S.mie = Array.isArray(S.mie) ? S.mie : [];
+  ["mod","via","sosp","segn"].forEach(c => { if(!S[c] || typeof S[c] !== "object") S[c] = {}; });
+  MIE = new Map(S.mie.map(m => [m.id, m]));
+  ATTIVI = S.mie.map(m => m.id);               // le carte dell'utente vengono per prime
+  /* Le prime ORIGINARIE carte restano nell'ordine di DATI; le altre seguono per raccolta e gruppo,
+     così le parole aggiunte arrivano insieme a quelle dello stesso gruppo. */
+  const accodate = [];
+  for(let i = 0; i < DATI.length; i++){
+    if(S.via[i] || RITIRATI.has(i)) continue;
+    if(i < ORIGINARIE) ATTIVI.push(i); else accodate.push(i);
+  }
+  const rango = i => { const u = DATI[i].u; return rangoRaccolta(UNITA[u].v) * 1e4 + rangoUnita(u) * 10; };
+  accodate.sort((a, b) => rango(a) - rango(b) || a - b);
+  ATTIVI.push(...accodate);
+  ATTIVO = new Set(ATTIVI);
+  INDICE_CAT = {}; INDICE_UNITA = {};
+  ATTIVI.forEach(i => {
+    const d = lemma(i);
+    (INDICE_CAT[d.c] = INDICE_CAT[d.c] || []).push(i);
+    (INDICE_UNITA[d.u] = INDICE_UNITA[d.u] || []).push(i);
+  });
+  CATEGORIE = Object.keys(INDICE_CAT).sort((a,b) => a.localeCompare(b,"it"));
+}
+/* Le carte di un lemma sospeso o eliminato restano nel salvataggio ma non
+   entrano in coda: la ripresa riparte esattamente da dove si era rimasti. */
+const inGioco = i => ATTIVO.has(i) && !sospesa(i);
+
+/* -------------------------------- archivio ------------------------------
+   Il salvataggio non dipende da un solo meccanismo. Vengono sondati tutti
+   i depositi disponibili nel contesto in cui la pagina gira (visore degli
+   artifact, file aperto dal browser, scheda in incognito) e la partita
+   viene scritta su ognuno di essi; alla riapertura si rilegge la copia
+   con la marcatura temporale più recente.
+   ------------------------------------------------------------------------ */
+const CHIAVE = "valle-coreano:v2", CHIAVE_V1 = "valle-coreano:v1";
+/* Partita incorporata (lessico.js): adottata se il dispositivo non conserva alcuna partita o ne conserva una rimasta indietro; una partita azzerata di proposito non viene mai rimpiazzata. */
+const SONDA = "valle-coreano:sonda";
+let depositi = [], soloMemoria = false, attesa = null;
+
+const depositoMemoria = (() => {
+  const m = {};
+  return { nome:"memoria volatile", durevole:false, sincrono:true,
+    leggi: k => (k in m ? m[k] : null), scrivi: (k,v) => { m[k] = v; } };
+})();
+
+function depositoWeb(magazzino, nome){
+  return { nome, durevole:true, sincrono:true,
+    leggi: k => magazzino.getItem(k), scrivi: (k,v) => magazzino.setItem(k,v) };
+}
+const depositoArtifact = { nome:"archivio dell'app", durevole:true, sincrono:false,
+  leggi: async k => { const r = await window.storage.get(k); return r ? r.value : null; },
+  scrivi: async (k,v) => { await window.storage.set(k,v); } };
+
+/* Un deposito entra in servizio solo se supera una prova di scrittura e
+   rilettura: dichiararsi presenti non basta (in incognito localStorage
+   esiste ma solleva un'eccezione al primo salvataggio). */
+async function collaudaDeposito(d){
+  try{
+    const marchio = String(Date.now());
+    await d.scrivi(SONDA, marchio);
+    return (await d.leggi(SONDA)) === marchio;
+  }catch(e){ return false; }
+}
+async function apriDepositi(){
+  const candidati = [];
+  if(window.storage && typeof window.storage.get === "function") candidati.push(depositoArtifact);
+  try{ if(window.localStorage) candidati.push(depositoWeb(window.localStorage, "memoria del browser")); }catch(e){}
+  try{ if(window.sessionStorage) candidati.push(depositoWeb(window.sessionStorage, "memoria della scheda")); }catch(e){}
+  depositi = [];
+  for(const d of candidati) if(await collaudaDeposito(d)) depositi.push(d);
+  soloMemoria = depositi.length === 0;
+  if(soloMemoria) depositi.push(depositoMemoria);
+}
+
+async function leggiChiave(chiave){
+  const trovate = [];
+  for(const d of depositi){
+    try{
+      const g = await d.leggi(chiave);
+      if(g){ const o = JSON.parse(g); if(o && typeof o === "object") trovate.push(o); }
+    }catch(e){}
+  }
+  if(!trovate.length) return null;
+  trovate.sort((a,b) => (b.ts || 0) - (a.ts || 0));   // vince la copia più fresca
+  return trovate[0];
+}
+let guastoSegnalato = false;
+async function scriviArchivio(){
+  S.ts = Date.now();
+  const testo = JSON.stringify(S);
+  let riusciti = 0;
+  for(const d of depositi){ try{ await d.scrivi(CHIAVE, testo); riusciti++; }catch(e){} }
+  if(!riusciti && !guastoSegnalato && !soloMemoria){
+    guastoSegnalato = true;
+    avvisa("Il salvataggio non è andato a buon fine. Esporta la partita dal Santuario per non perderla.", 10000);
+  }
+}
+/* I depositi sincroni vengono aggiornati subito, così una chiusura brusca
+   della scheda non porta via l'ultima carta; quello asincrono è differito. */
+function salva(){
+  S.ts = Date.now();
+  const testo = JSON.stringify(S);
+  for(const d of depositi) if(d.sincrono){ try{ d.scrivi(CHIAVE, testo); }catch(e){} }
+  clearTimeout(attesa);
+  attesa = setTimeout(scriviArchivio, 700);
+}
+document.addEventListener("visibilitychange", () => { if(document.hidden) scriviArchivio(); });
+window.addEventListener("pagehide", scriviArchivio);
+window.addEventListener("beforeunload", scriviArchivio);
+
+/* Conversione di una partita della prima versione, priva di impianto ludico. */
+function converti(vecchio){
+  const carte = vecchio.c || {}, storia = vecchio.storia || { tot:0, ok:0 };
+  return { v:2, ts:Date.now(), c:carte,
+    xp: Math.round(Object.keys(carte).length*6 + (storia.tot || 0)*4),
+    g:{ data:"", nuove:0, fatte:0, fiori:0, catena:0, radura:0 },
+    serie: vecchio.serie || { n:0, ultimo:"" },
+    storia:{ tot:storia.tot || 0, ok:storia.ok || 0, indizi:0 },
+    mis:{ data:"", elenco:[], riscosse:[] }, record:{ radura:0 },
+    imp:{ ...IMP0, ...(vecchio.imp || {}) } };
+}
+
+/* ------------------------- salvataggio trasferibile ---------------------- */
+/* Il ponte di Capacitor viene iniettato prima degli script della pagina, ma
+   accertarlo al momento dell'uso anziché una volta sola in fase di analisi
+   toglie di mezzo ogni questione di ordine di caricamento. */
+const nativo = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+/* Vero dove esiste un modo qualsiasi di pronunciare: il motore di sistema
+   nell'applicazione, la Web Speech API nel browser. */
+const voceDisponibile = () => !!window.ValleVoce || nativo() || !!window.speechSynthesis;
+/* Nella WebView di Android l'attributo download non produce alcun file: il
+   salvataggio viene scritto nella cartella privata dell'applicazione e poi
+   consegnato al foglio di condivisione, da cui l'utente sceglie dove riporlo. */
+async function esportaNativo(testo, nome){
+  const { Filesystem, Share } = window.Capacitor.Plugins;
+  const scritto = await Filesystem.writeFile({
+    path: nome, data: testo, directory: "EXTERNAL", encoding: "utf8", recursive: true });
+  try{
+    await Share.share({ title: nome, files: [scritto.uri],
+                        dialogTitle: "Dove custodire il salvataggio" });
+    avvisa("Salvataggio esportato.");
+  }catch(e){
+    // condivisione annullata o non disponibile: il file resta comunque scritto
+    avvisa("Salvataggio scritto in " + scritto.uri, 9000);
+  }
+}
+async function esportaPartita(){
+  const testo = JSON.stringify({ ...S, ts:Date.now() }, null, 1);
+  if(nativo()){
+    try{ await esportaNativo(testo, "valle-salvataggio-" + oggi() + ".json"); }
+    catch(e){ avvisa("Esportazione non riuscita: " + (e && e.message ? e.message : e), 9000); }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([testo], { type:"application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = "valle-salvataggio-" + oggi() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  avvisa("Salvataggio esportato.");
+}
+function importaPartita(file){
+  const lettore = new FileReader();
+  lettore.onload = async () => {
+    let o = null;
+    try{ o = JSON.parse(lettore.result); }catch(e){}
+    if(!o || typeof o !== "object" || !o.c){
+      avvisa("Il file non contiene un salvataggio della valle.", 5000); return;
+    }
+    const partita = o.v === 2 ? o : converti(o);
+    S = { ...S, ...partita, imp:{ ...IMP0, ...(partita.imp || {}) },
+          g:{ ...S.g, ...(partita.g || {}) }, storia:{ ...S.storia, ...(partita.storia || {}) },
+          mis:{ ...S.mis, ...(partita.mis || {}) }, record:{ ...S.record, ...(partita.record || {}) },
+          spiriti: Array.isArray(partita.spiriti) ? partita.spiriti : [],
+          nomi:{ u:{}, v:{}, a:{}, ...(partita.nomi || {}) },
+          riportate: partita.riportate && typeof partita.riportate === "object" ? partita.riportate : {} };
+    riportaGemelli(); ricostruisci(); applicaTema(); ultimo = null;
+    allineaGiornata(); await scriviArchivio();
+    riempiSelettori(); disegnaSantuario(); mostraVista("valle");
+    avvisa("Salvataggio caricato: " + Object.keys(S.c).length + " carte, livello " + livello() + ".", 5000);
+  };
+  lettore.readAsText(file);
+}
+
+/* --------------------------------- stato -------------------------------- */
+const IMP0 = { verso:"misto", cat:"tutte", nuove:15, digita:false, voce:false, suoni:true, tema:"auto" };
+let S = { v:2, ts:0, c:{}, xp:0, g:{ data:"", nuove:0, fatte:0, fiori:0, catena:0, radura:0 },
+          serie:{ n:0, ultimo:"" }, storia:{ tot:0, ok:0, indizi:0 },
+          mis:{ data:"", elenco:[], riscosse:[] }, record:{ radura:0 },
+          spiriti:[], nomi:{ u:{}, v:{}, a:{} }, imp:{ ...IMP0 },
+          mie:[], mieN:0, mod:{}, via:{}, sosp:{}, segn:{} };
+
+const MINUTO = 60000, GIORNO = 86400000, TAGLIO = 4;
+const oggi = (t = Date.now()) => new Date(t - TAGLIO*3600000).toISOString().slice(0,10);
+
+/* ----------------------------- pianificazione --------------------------- */
+const PASSI = [MINUTO, 10*MINUTO], PASSI_RI = [10*MINUTO];
+const PRIMO = 1, FACILE = 4, INT_MAX = 365;
+const nuovaStato = () => ({ f:"app", p:0, ef:2.5, i:0, s:0, r:0, l:0 });
+
+function sfuma(g, attiva = true){
+  if(!attiva || g < 2.5) return g;
+  const d = Math.max(1, Math.round(g*0.05));
+  return g + Math.round((Math.random()*2 - 1)*d);
+}
+function pianifica(st, voto, ora = Date.now(), fuzz = true){
+  const n = { ...st }; n.r++;
+  if(n.f === "app" || n.f === "riapp"){
+    const sc = n.f === "app" ? PASSI : PASSI_RI;
+    if(voto === 0){ n.p = 0; n.s = ora + sc[0]; }
+    else if(voto === 1){ n.s = ora + sc[Math.min(n.p, sc.length-1)]; }
+    else if(voto === 2){
+      n.p++;
+      if(n.p >= sc.length){ n.f = "rip"; n.i = st.f === "riapp" ? Math.max(1, st.i) : PRIMO;
+        n.s = ora + sfuma(n.i, fuzz)*GIORNO; }
+      else n.s = ora + sc[n.p];
+    } else { n.f = "rip"; n.i = st.f === "riapp" ? Math.max(2, st.i) : FACILE;
+      n.s = ora + sfuma(n.i, fuzz)*GIORNO; }
+    return n;
+  }
+  if(voto === 0){
+    n.l++; n.ef = Math.max(1.3, n.ef - 0.2); n.f = "riapp"; n.p = 0;
+    n.i = Math.max(1, Math.round(n.i*0.45)); n.s = ora + PASSI_RI[0]; return n;
+  }
+  const fatt = voto === 1 ? 1.2 : voto === 2 ? n.ef : n.ef*1.35;
+  if(voto === 1) n.ef = Math.max(1.3, n.ef - 0.15);
+  if(voto === 3) n.ef = Math.min(3.2, n.ef + 0.12);
+  n.i = Math.min(INT_MAX, Math.max(1, Math.round(Math.max(n.i,1)*fatt)));
+  n.s = ora + sfuma(n.i, fuzz)*GIORNO;
+  return n;
+}
+function anteprima(st, voto){
+  const ms = pianifica(st, voto, 0, false).s;
+  if(ms < 45*MINUTO) return Math.round(ms/MINUTO) + " min";
+  if(ms < GIORNO) return Math.round(ms/3600000) + " h";
+  const g = Math.round(ms/GIORNO);
+  if(g < 31) return g + (g === 1 ? " giorno" : " giorni");
+  if(g < 365) return (g/30.4).toFixed(1).replace(".0","") + " mesi";
+  return (g/365).toFixed(1).replace(".0","") + " anni";
+}
+
+/* ------------------------------ stadi di crescita ----------------------- */
+/* 0 seme · 1 germoglio · 2 foglia · 3 fiore · 4 frutto                      */
+const STADI = ["Seme","Germoglio","Foglia","Fiore","Frutto"];
+function stadioCarta(st){
+  if(!st) return 0;
+  if(st.f !== "rip") return 1;
+  if(st.i < 21) return 2;
+  if(st.i < 90) return 3;
+  return 4;
+}
+const idc = (i,v) => i + "|" + v;
+const stato = (i,v) => S.c[idc(i,v)];
+function stadioLemma(i){
+  const a = stato(i,"r"), b = stato(i,"p");
+  if(!a && !b) return 0;
+  const s = [a,b].filter(Boolean).map(stadioCarta);
+  return Math.min(...s, a && b ? 4 : 3);   // servono entrambi i versi per il frutto
+}
+
+/* -------------------------------- glifi --------------------------------- */
+const T = 'stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+const GLIFI = {
+  "Corpo":'<circle cx="12" cy="8" r="3.4" '+T+'/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6" '+T+'/>',
+  "Colori":'<circle cx="9.5" cy="10" r="4.4" '+T+'/><circle cx="14.5" cy="10" r="4.4" '+T+'/><circle cx="12" cy="15" r="4.4" '+T+'/>',
+  "Abbigliamento":'<path d="M8.5 4 5 6.5l1.6 3 1.9-1V20h7V8.5l1.9 1 1.6-3L15.5 4a3.6 3.6 0 0 1-7 0z" '+T+'/>',
+  "Cibo e sapori":'<path d="M4 11h16a8 8 0 0 1-8 8 8 8 0 0 1-8-8z" '+T+'/><path d="M10 7.5c0-1.2 1-1.4 1-2.5M14 7.5c0-1.2 1-1.4 1-2.5" '+T+'/>',
+  "Cucina":'<path d="M5 9h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" '+T+'/><path d="M19 11h2v3h-2M5 11H3v3h2M9 6l1.5-2M14 6l-1-2" '+T+'/>',
+  "Meteo e stagioni":'<circle cx="8.5" cy="8.5" r="3" '+T+'/><path d="M8.5 3v1.5M4 8.5H2.5M12.6 4.4l-1 1M4.4 4.4l1 1" '+T+'/><path d="M9 18h8a3 3 0 0 0 0-6 4.5 4.5 0 0 0-8.6-1A3.5 3.5 0 0 0 9 18z" '+T+'/>',
+  "Studio e università":'<path d="M12 6.5C10 4.8 7.5 4.5 4 5v13c3.5-.5 6 0 8 1.5 2-1.5 4.5-2 8-1.5V5c-3.5-.5-6-.2-8 1.5z" '+T+'/><path d="M12 6.5v13" '+T+'/>',
+  "Lavoro":'<rect x="3" y="7.5" width="18" height="12" rx="2.2" '+T+'/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 13h18" '+T+'/>',
+  "Città e trasporti":'<rect x="5" y="4" width="14" height="13" rx="3" '+T+'/><path d="M5 12h14M8 20l1-3M16 20l-1-3" '+T+'/><circle cx="8.6" cy="14.5" r=".9" fill="currentColor"/><circle cx="15.4" cy="14.5" r=".9" fill="currentColor"/>',
+  "Viaggi":'<path d="M3 12.5 21 5l-4 8.5-2.5-2.5z" '+T+'/><path d="M14.5 11 12 19l-2.2-4.4L5 12.5" '+T+'/>',
+  "Banca e posta":'<rect x="3" y="6" width="18" height="12" rx="2.2" '+T+'/><path d="m3.6 7 8.4 6.2L20.4 7" '+T+'/>',
+  "Salute":'<path d="M12 20s-7-4.2-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.8-7 9-7 9z" '+T+'/><path d="M12 10.5v4M10 12.5h4" '+T+'/>',
+  "Emozioni e carattere":'<circle cx="12" cy="12" r="8.2" '+T+'/><path d="M8.6 14.4c.9 1.3 2 1.9 3.4 1.9s2.5-.6 3.4-1.9" '+T+'/><circle cx="9.4" cy="10" r=".95" fill="currentColor"/><circle cx="14.6" cy="10" r=".95" fill="currentColor"/>',
+  "Acquisti e denaro":'<path d="M5.5 8h13l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.4H8.3a1.6 1.6 0 0 1-1.6-1.4z" '+T+'/><path d="M9 9.5V7a3 3 0 0 1 6 0v2.5" '+T+'/>',
+  "Casa e oggetti":'<path d="M4 11.2 12 4.5l8 6.7" '+T+'/><path d="M6.2 10v9.5h11.6V10" '+T+'/><path d="M10 19.5v-5h4v5" '+T+'/>',
+  "Tempo e date":'<path d="M7 3.5h10M7 20.5h10" '+T+'/><path d="M8 3.5c0 4 8 5 8 8.5s-8 4.5-8 8.5" '+T+'/><path d="M16 3.5c0 4-8 5-8 8.5s8 4.5 8 8.5" '+T+'/>',
+  "Relazioni e società":'<circle cx="8.6" cy="8.6" r="2.8" '+T+'/><circle cx="15.6" cy="9.6" r="2.3" '+T+'/><path d="M3.6 19c.5-3 2.5-4.7 5-4.7s4.5 1.7 5 4.7" '+T+'/><path d="M14.4 14.6c2.2.2 3.7 1.8 4.1 4.4" '+T+'/>',
+  "Svago e cultura":'<path d="M4 6.5h7v7a3.5 3.5 0 0 1-7 0z" '+T+'/><path d="M13 6.5h7v7a3.5 3.5 0 0 1-7 0z" '+T+'/><path d="M6 9.5h3M15 9.5h3" '+T+'/>',
+  "Frutta e verdura":'<circle cx="10.4" cy="14.2" r="5.2" '+T+'/><circle cx="15.4" cy="13.4" r="4.4" '+T+'/><path d="M12.6 8.6c-.3-2.4.7-3.9 3-4.4.3 2.4-.7 3.9-3 4.4z" '+T+'/><path d="M12.6 8.6V6.2" '+T+'/>',
+  "Animali":'<path d="M6.6 12.5c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4c0 3.4-2.4 6-5.4 6s-5.4-2.6-5.4-6z" '+T+'/><path d="M7.4 8.6 5.6 4.8l3.6 1.8M16.6 8.6l1.8-3.8-3.6 1.8" '+T+'/><circle cx="10" cy="12.4" r=".9" fill="currentColor"/><circle cx="14" cy="12.4" r=".9" fill="currentColor"/>',
+  "Verbi di base":'<path d="M5 18.5 12 5l7 13.5" '+T+'/><path d="M8.2 14h7.6" '+T+'/>',
+  "Verbi irregolari":'<path d="M4 16.5 8.5 8l3.5 5 3-3.4 5 6.9" '+T+'/><path d="M4 19.6h16" '+T+'/>',
+  "Avverbi e connettivi":'<path d="M4 8.5h11M4 15.5h11" '+T+'/><path d="m16.5 5.5 3.5 3-3.5 3M16.5 12.5l3.5 3-3.5 3" '+T+'/>',
+  "Negozi e luoghi":'<path d="M4.5 9.5h15l-1 9.5H5.5z" '+T+'/><path d="M3.6 9.5 5.4 5h13.2l1.8 4.5" '+T+'/><path d="M9 9.5V5M15 9.5V5" '+T+'/>',
+  "Espressioni idiomatiche":'<path d="M4.5 6h15a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 19.5 16H12l-4.5 3.5V16H4.5A1.5 1.5 0 0 1 3 14.5v-7A1.5 1.5 0 0 1 4.5 6z" '+T+'/><path d="M8 11h.01M12 11h.01M16 11h.01" '+T+'/>'
+};
+const GLIFO_BASE = '<path d="M12 20c0-6 3-10 8-11-1 6-3.5 9-8 11z" '+T+'/><path d="M12 20C12 14 9 10 4 9c1 6 3.5 9 8 11z" '+T+'/>';
+const glifoCategoria = c => '<svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--muschio-cupo)" aria-hidden="true">' + (GLIFI[c] || GLIFO_BASE) + "</svg>";
+
+const GLIFI_STADIO = [
+  '<ellipse cx="12" cy="14" rx="4" ry="5.4" '+T+'/>',
+  '<path d="M12 20v-6" '+T+'/><path d="M12 14c0-3 2-4.6 5-4.6 0 3-2 4.6-5 4.6z" '+T+'/><path d="M12 16c0-2.4-1.6-3.8-4-3.8 0 2.4 1.6 3.8 4 3.8z" '+T+'/>',
+  '<path d="M6 19C6 11 10.5 5.5 19 5c.5 8.5-5 13-13 14z" '+T+'/><path d="M9.5 15.5 16 9" '+T+'/>',
+  '<circle cx="12" cy="12" r="2.4" '+T+'/><path d="M12 9.6c0-2.6 1-3.9 3-3.9.4 2.6-.6 3.9-3 3.9zM14.4 12c2.6 0 3.9 1 3.9 3-2.6.4-3.9-.6-3.9-3zM12 14.4c0 2.6-1 3.9-3 3.9-.4-2.6.6-3.9 3-3.9zM9.6 12c-2.6 0-3.9-1-3.9-3 2.6-.4 3.9.6 3.9 3z" '+T+'/>',
+  '<path d="M12 8.5c3.4 0 5.6 2.4 5.6 5.6S15 20.5 12 20.5 6.4 17.3 6.4 14.1 8.6 8.5 12 8.5z" '+T+'/><path d="M12 8.5V5" '+T+'/><path d="M12 6.4c2.4-.4 3.8-1.6 4.2-3.4-2.4 0-3.8.9-4.2 3.4z" '+T+'/>'
+];
+const COLORI_STADIO = ["#c9bfa6","#e9c46a","#a9c8a4","#7fa36c","#4c6a52"];
+const glifoStadio = (s, dim = 20) => '<svg width="'+dim+'" height="'+dim+'" viewBox="0 0 24 24" style="color:' +
+  COLORI_STADIO[s] + '" aria-hidden="true">' + GLIFI_STADIO[s] + "</svg>";
+
+/* ------------------------------ hangul e indizi ------------------------- */
+const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const siHangul = c => c >= "\uac00" && c <= "\ud7a3";
+const sillabe = k => [...k].filter(siHangul).length;
+function iniziali(k){
+  return [...k].map(c => siHangul(c) ? CHO[Math.floor((c.charCodeAt(0) - 0xac00)/588)] : (c === " " ? " " : "")).join("");
+}
+function classeParola(k){
+  if(/다$/.test(k)) return /하다$/.test(k) ? "verbo in 하다" : "verbo o aggettivo";
+  if(/[을를이가에로]\s|\s/.test(k)) return "espressione";
+  return "sostantivo";
+}
+function mascheraGlossa(g, quota){
+  return g.split(/(\s+)/).map(p => {
+    if(/^\s+$/.test(p)) return p;
+    const tenuti = Math.max(1, Math.round(p.length*quota));
+    return p.slice(0, tenuti) + "·".repeat(Math.max(0, p.length - tenuti));
+  }).join("");
+}
+const TITOLI_INDIZIO = ["Un filo di nebbia","La forma nell'ombra","Quasi in mano"];
+/* Indizi scritti a mano per il verso richiesto, se la carta ne ha. */
+const indiziPropri = (d, verso) => (d.ind && d.ind[verso] && d.ind[verso].length) ? d.ind[verso] : null;
+const quantiIndizi = (d, verso) => d.noInd ? 0 : (indiziPropri(d, verso) || [0,0,0]).length;
+function indizio(d, verso, grado){
+  const propri = indiziPropri(d, verso);
+  if(propri) return esc(propri[grado]);
+  if(grado === 0)
+    return esc(d.c) + " · " + classeParola(d.k) + " · " + sillabe(d.k) + " sillabe";
+  if(verso === "p")
+    return grado === 1
+      ? "Iniziali: <b>" + esc(iniziali(d.k)) + "</b>"
+      : "Comincia con <b>" + esc([...d.k][0]) + "</b> · " + esc([...d.k].map((c,j) => j ? "_" : c).join(" "));
+  const g = d.s[0];
+  return grado === 1 ? "<b>" + esc(mascheraGlossa(g, .22)) + "</b>"
+                     : "<b>" + esc(mascheraGlossa(g, .55)) + "</b>";
+}
+
+/* ------------------------------- categorie ------------------------------ */
+/* L'ambito di studio è "tutte", una regione tematica ("c:Salute") oppure
+   un gruppo del lessico ("u:12"). Le partite anteriori conservano il solo nome
+   della categoria, che resta valido. */
+function nellAmbito(i, ambito){
+  if(!ambito || ambito === "tutte") return true;
+  const d = lemma(i);
+  if(!d) return false;
+  if(ambito.startsWith("u:")) return d.u === +ambito.slice(2);
+  const c = ambito.startsWith("c:") ? ambito.slice(2) : ambito;
+  return d.c === c;
+}
+const inCategoria = i => nellAmbito(i, S.imp.cat);
+function nomeAmbito(a){
+  if(!a || a === "tutte") return "tutta la valle";
+  if(a.startsWith("u:")) return nomeUnita(+a.slice(2));
+  return a.startsWith("c:") ? a.slice(2) : a;
+}
+
+function produzioneSbloccata(i){
+  if(S.imp.verso === "prod") return true;
+  const r = stato(i,"r");
+  return !!r && r.f === "rip" && r.i >= 6 && r.r >= 2;
+}
+const versiAttivi = () => S.imp.verso === "rico" ? ["r"] : S.imp.verso === "prod" ? ["p"] : ["r","p"];
+
+function scadute(ora = Date.now()){
+  const out = [], va = versiAttivi();
+  for(const k in S.c){
+    const [i,v] = k.split("|");
+    if(!va.includes(v) || !inGioco(+i) || !inCategoria(+i)) continue;
+    if(S.c[k].s <= ora) out.push({ i:+i, v, st:S.c[k] });
+  }
+  return out.sort((a,b) => a.st.s - b.st.s);
+}
+function nuoveDisponibili(){
+  const out = [], va = versiAttivi();
+  for(const i of ATTIVI){
+    if(sospesa(i) || !inCategoria(i)) continue;
+    for(const v of va){
+      if(stato(i,v)) continue;
+      if(v === "p" && !produzioneSbloccata(i)) continue;
+      out.push({ i, v });
+    }
+  }
+  return out;
+}
+const quotaNuove = () => Math.max(0, S.imp.nuove - S.g.nuove);
+function prossima(){
+  const pronte = scadute();
+  const imminenti = pronte.filter(x => x.st.f !== "rip");
+  const ripassi = pronte.filter(x => x.st.f === "rip");
+  const nuove = quotaNuove() > 0 ? nuoveDisponibili() : [];
+  if(imminenti.length) return imminenti[0];
+  if(ripassi.length && nuove.length) return Math.random() < 0.65 ? ripassi[0] : { ...nuove[0], nuova:true };
+  if(ripassi.length) return ripassi[0];
+  if(nuove.length) return { ...nuove[0], nuova:true };
+  const attesa = [];
+  for(const k in S.c){
+    const [i,v] = k.split("|");
+    if(S.c[k].f !== "rip" && versiAttivi().includes(v) && inGioco(+i) && inCategoria(+i)) attesa.push({ i:+i, v, st:S.c[k] });
+  }
+  attesa.sort((a,b) => a.st.s - b.st.s);
+  return (attesa.length && attesa[0].st.s - Date.now() < 25*MINUTO) ? attesa[0] : null;
+}
+const rimanenti = () => scadute().length + Math.min(quotaNuove(), nuoveDisponibili().length);
+
+/* ================================ LUDICA ================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* Cento livelli, ciascuno con il proprio nome. La salita è deliberatamente
+   più ripida della precedente: soglia(l) = 57,9·(l−1)^2,163, che porta il
+   centesimo livello a circa 1.200.000 semi di luce — più della vetta della
+   scala a tremila gradini, e con gradini incomparabilmente più radi. */
+const TITOLI = ["Viandante","Ospite della valle","Raccoglitore di semi","Piantatore d'alba","Guardiano del primo germoglio","Lettore di orme","Portatore di lanterna","Compagno delle lucciole","Scopritore di radure","Camminatore d'erba alta","Battitore di sentieri","Segnatore di pietre","Guida del passo stretto","Attraversatore di guadi","Cartografo della valle","Misuratore di distanze","Apritore di viottoli","Conoscitore di scorciatoie","Sentinella del bivio","Signore del sentiero lungo","Testimone di primavera","Raccoglitore d'estate","Vendemmiatore d'autunno","Guardiano d'inverno","Contastagioni","Lettore di calendari","Osservatore dei solstizi","Ospite delle prime piogge","Chiamatore di rondini","Erede delle stagioni","Ascoltatore di ruscelli","Traghettatore","Custode delle sorgenti","Costruttore di ponti","Pescatore di riflessi","Signore delle rive","Interprete di correnti","Domatore di piene","Guardiano della cascata","Voce del fiume","Amico degli aceri","Innestatore","Contatore di anelli","Erborista delle radici","Abitante del sottobosco","Pastore di funghi","Ascoltatore di cortecce","Sentinella del bosco","Compagno degli alberi vecchi","Cuore del bosco","Lettore di nebbia","Sarto della bruma","Pastore di nuvole","Osservatore di venti","Salitore di crinali","Astronomo del sottobosco","Contatore di stelle","Vedetta dell'aurora","Campanaro dell'alba","Voce del vento","Accenditore di lanterne","Custode del focolare","Fabbro di scintille","Guardiano della brace","Portatore di fuoco lento","Segnalatore notturno","Tessitore d'ombre","Occhio della notte","Lampada della valle","Fuoco che non si spegne","Chiamatore di spiriti","Liberatore di spiriti","Interprete di spiriti","Ospite dei santuari","Custode del torii","Mediatore del bosco","Tessitore di offerte","Guardiano delle maschere","Confidente della volpe","Amico degli invisibili","Tessitore di sillabe","Custode dell'alfabeto","Ascoltatore di pietre","Antiquario di parole","Copista della valle","Traduttore di silenzi","Nomenclatore","Custode dei nomi veri","Memoria della valle","Vento che nomina le cose","Ordinatore del bosco","Signore delle stagioni","Guardiano dei confini","Erede del ciclo","Occhio della valle","Respiro della valle","Radice profonda","Anima del bosco","Spirito della valle","La valle stessa"];
+const LIV_MAX = TITOLI.length;
+const SOGLIE = (() => {
+  const s = [];
+  for(let l = 1; l <= LIV_MAX; l++) s.push(Math.round(57.9*Math.pow(l-1, 2.163)));
+  return s;
+})();
+function livello(xp = S.xp){
+  let a = 0, b = LIV_MAX - 1;                     // ricerca binaria sulle soglie
+  while(a < b){ const m = (a + b + 1) >> 1; if(xp >= SOGLIE[m]) a = m; else b = m - 1; }
+  return a + 1;
+}
+const soglia = l => SOGLIE[Math.max(1, Math.min(LIV_MAX, l)) - 1];
+const titolo = l => TITOLI[Math.max(1, Math.min(LIV_MAX, l)) - 1];
+
+function aggiungiXP(n, dove){
+  const prima = livello();
+  S.xp += n;
+  const dopo = livello();
+  dipingiGrado();
+  if(dove) volatile("+" + n, dove);
+  if(dopo > prima){
+    festeggia(glifoStadio(Math.min(4, Math.floor((dopo-1)/20)), 46), "Livello " + dopo, titolo(dopo));
+    suono("livello");
+  }
+}
+function dipingiGrado(){
+  const l = livello(), a = soglia(l), b = soglia(l+1);
+  const vetta = l >= LIV_MAX;
+  const q = vetta ? 1 : Math.max(0, Math.min(1, (S.xp - a)/(b - a)));
+  $("#cifra-livello").textContent = l;
+  $("#cifra-livello").style.fontSize = l >= 1000 ? ".78rem" : l >= 100 ? ".9rem" : "1.05rem";
+  $("#titolo-grado").textContent = titolo(l);
+  $("#conto-xp").textContent = vetta
+    ? S.xp.toLocaleString("it-IT") + " semi di luce · vetta raggiunta"
+    : S.xp.toLocaleString("it-IT") + " semi di luce · " + (b - S.xp).toLocaleString("it-IT") + " al livello " + (l+1);
+  $("#tacca-xp").style.width = (q*100).toFixed(1) + "%";
+  $("#anello").setAttribute("stroke-dasharray", (q*132).toFixed(1) + " 132");
+}
+
+/* --------------------------------- prove -------------------------------- */
+const PROVE = [
+  { id:"ripassi", meta:25, testo:"Ripassa 25 carte",            campo:"fatte"  },
+  { id:"semi",    meta:8,  testo:"Pianta 8 semi nuovi",         campo:"nuove"  },
+  { id:"catena",  meta:10, testo:"Incatena 10 risposte giuste", campo:"catena" },
+  { id:"fiori",   meta:2,  testo:"Fai fiorire 2 parole",        campo:"fiori"  },
+  { id:"radura",  meta:12, testo:"Fai 12 punti nella radura",   campo:"radura" }
+];
+function seme(str){ let h = 0; for(const c of str) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; }
+function allineaGiornata(){
+  const d = oggi();
+  if(S.g.data !== d) S.g = { data:d, nuove:0, fatte:0, fiori:0, catena:0, radura:0 };
+  if(S.mis.data !== d){
+    const h = seme(d), scelte = [];
+    for(let k = 0; scelte.length < 3 && k < 20; k++){
+      const p = PROVE[(h + k*7) % PROVE.length];
+      if(!scelte.includes(p.id)) scelte.push(p.id);
+    }
+    S.mis = { data:d, elenco:scelte, riscosse:[] };
+  }
+}
+const provaDi = id => PROVE.find(p => p.id === id);
+const valoreProva = p => S.g[p.campo] || 0;
+function verificaProve(){
+  S.mis.elenco.forEach(id => {
+    const p = provaDi(id);
+    if(valoreProva(p) >= p.meta && !S.mis.riscosse.includes(id)){
+      S.mis.riscosse.push(id);
+      aggiungiXP(45);
+      festeggia(glifoStadio(3, 46), "Prova compiuta", p.testo);
+      suono("prova");
+    }
+  });
+  disegnaProve();
+}
+function disegnaProve(){
+  $("#missioni").innerHTML = S.mis.elenco.map(id => {
+    const p = provaDi(id), v = Math.min(valoreProva(p), p.meta), fatta = S.mis.riscosse.includes(id);
+    return '<div class="missione' + (fatta ? " compiuta" : "") + '">' +
+      '<span class="glifo">' + glifoStadio(fatta ? 3 : 1, 20) + "</span>" +
+      '<span class="testo"><b>' + p.testo + "</b>" +
+      '<span class="avanzamento"><i style="width:' + (100*v/p.meta) + '%"></i></span></span>' +
+      '<span class="premio">' + (fatta ? "compiuta" : "+45") + "</span></div>";
+  }).join("");
+  const fatte = S.mis.riscosse.length;
+  $("#guida-missioni").textContent = fatte === 3
+    ? "Tre prove su tre: la valle è soddisfatta."
+    : "Tre prove, rinnovate ogni mattina. Ne restano " + (3 - fatte) + ".";
+}
+
+/* ------------------------------ effetti ---------------------------------- */
+function avvisa(testo, durata = 3600){
+  const a = $("#avviso"); a.textContent = testo; a.classList.add("visibile");
+  clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("visibile"), durata);
+}
+function volatile(testo, el){
+  if(!el) return;
+  const r = el.getBoundingClientRect(), n = document.createElement("div");
+  n.className = "volatile"; n.textContent = testo;
+  n.style.left = (r.left + r.width/2 - 18) + "px";
+  n.style.top = (r.top - 6) + "px";
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 1200);
+}
+function festeggia(glifo, titolo, sotto){
+  const vecchia = document.querySelector(".fioritura");
+  if(vecchia) vecchia.remove();
+  const n = document.createElement("div");
+  n.className = "fioritura";
+  n.innerHTML = '<div class="bolla">' + glifo + "<b>" + titolo + "</b><span>" + sotto + "</span></div>";
+  document.body.appendChild(n);
+  petali(14);
+  setTimeout(() => n.remove(), 1900);
+}
+function petali(n){
+  const tinte = ["#e9c46a","#d2694a","#a98cb8","#7fa36c"];
+  for(let k = 0; k < n; k++){
+    const p = document.createElement("div"), d = 7 + Math.random()*8;
+    p.className = "petalo";
+    p.style.cssText = "width:" + d + "px;height:" + d + "px;background:" + tinte[k % 4] +
+      ";left:" + (20 + Math.random()*60) + "vw;top:" + (12 + Math.random()*18) + "vh;--dx:" +
+      ((Math.random()*2 - 1)*140).toFixed(0) + "px;animation-delay:" + (Math.random()*.5).toFixed(2) + "s";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 3100);
+  }
+}
+let ctxAudio = null;
+function suono(tipo){
+  if(!S.imp.suoni) return;
+  try{
+    ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+    const note = { giusto:[587.3,880], quasi:[493.9,587.3], errore:[233.1,185],
+                   prova:[659.3,784,987.8], livello:[523.3,659.3,784,1046.5], indizio:[880,1174.7] }[tipo] || [660];
+    note.forEach((f,k) => {
+      const o = ctxAudio.createOscillator(), g = ctxAudio.createGain(), t = ctxAudio.currentTime + k*0.085;
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.13, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t + 0.32);
+    });
+  }catch(e){}
+}
+/* --------------------------------- voce ----------------------------------
+   La WebView di Android non implementa la Web Speech API: dentro
+   l'applicazione `window.speechSynthesis` non esiste e la parola resterebbe
+   muta. In nativo si passa quindi al motore di sintesi del sistema, che è lo
+   stesso usato da TalkBack e da Google Traduttore; il percorso web resta
+   invariato per la pagina aperta in un browser.
+   -------------------------------------------------------------------------- */
+/* --------------------------------- voce ----------------------------------
+   Nell'applicazione la pronuncia passa dal ponte esposto da MainActivity
+   (window.ValleVoce), che parla direttamente al motore di sintesi di
+   Android: nessuna dipendenza da installare, nessun artefatto da scaricare
+   in compilazione. Nel browser resta la Web Speech API.
+   -------------------------------------------------------------------------- */
+let voceSegnalata = false, attesePonte = 0;
+
+function statoVoce(){
+  const V = window.ValleVoce;
+  if(V){ try{ return V.stato(); }catch(e){ return "assente"; } }
+  if(nativo()) return "senza-ponte";
+  return window.speechSynthesis ? "browser" : "nessuna";
+}
+
+function parlaNativo(testo){
+  const V = window.ValleVoce;
+  if(!V){
+    if(!voceSegnalata){
+      voceSegnalata = true;
+      avvisa("Questa versione dell'applicazione non contiene il ponte vocale: aggiorna l'APK.", 10000);
+    }
+    return;
+  }
+
+  let stato = "assente";
+  try{ stato = V.stato(); }catch(e){}
+
+  // il motore di Android impiega qualche istante ad avviarsi dopo il lancio
+  if(stato === "avvio" && attesePonte < 6){
+    attesePonte++;
+    setTimeout(() => parlaNativo(testo), 500);
+    return;
+  }
+
+  if(stato === "pronto"){
+    try{ if(V.parla(testo)) return; }catch(e){}
+  }
+
+  if(voceSegnalata) return;
+  voceSegnalata = true;
+
+  if(stato === "senza-coreano"){
+    const apri = confirm(
+      "Il coreano non risulta installato nel motore di sintesi vocale del dispositivo.\n\n" +
+      "Vuoi aprire ora la schermata di Android per aggiungerlo? " +
+      "Al ritorno nella valle la voce funzionerà."
+    );
+    if(apri){ try{ V.installa(); }catch(e){} }
+    else avvisa("La voce resta muta finché il coreano non viene installato: " +
+                "Impostazioni → Accessibilità → Sintesi vocale.", 9000);
+  }else{
+    avvisa("Il dispositivo non espone un motore di sintesi vocale utilizzabile.", 9000);
+  }
+}
+
+function parla(testo){
+  if(window.ValleVoce || nativo()){ parlaNativo(testo); return; }
+  if(!window.speechSynthesis) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(testo);
+    u.lang = "ko-KR"; u.rate = .85;
+    const v = window.speechSynthesis.getVoices().find(x => x.lang && x.lang.startsWith("ko"));
+    if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* --------------------------- spiriti smarriti ---------------------------
+   Una carta di ripasso su venti porta con sé uno spirito smarrito. Se il
+   richiamo riesce lo spirito viene liberato e raggiunge il bosco del
+   Santuario, moltiplicando per tre il guadagno; se fallisce si dilegua
+   senza penalità, e la parola potrà riportarne un altro in futuro.
+   La rarità è la posta in gioco: nessuno sa quale carta lo nasconde.
+   ------------------------------------------------------------------------ */
+const PROB_SPIRITO = 0.05, PREMIO_SPIRITO = 3;
+const spiritoPreso = i => S.spiriti.includes(i);
+function forseSpirito(c){
+  if(!c || c.nuova) return false;               // mai sulle parole appena piantate
+  if(spiritoPreso(c.i)) return false;           // uno spirito per lemma
+  return Math.random() < PROB_SPIRITO;
+}
+function liberaSpirito(i){
+  if(spiritoPreso(i)) return;
+  S.spiriti.push(i);
+  const n = S.spiriti.length;
+  festeggia(glifoSpirito(46), esc(lemma(i).k), "spirito liberato · " + n + (n === 1 ? " nel bosco" : " nel bosco"));
+  suono("livello");
+  if(n % 10 === 0){
+    aggiungiXP(60);
+    avvisa("Dieci spiriti in più nel bosco: la valle ricambia con sessanta semi di luce.", 5000);
+  }
+}
+const glifoSpirito = (dim = 22) => '<svg width="' + dim + '" height="' + dim + '" viewBox="0 0 24 24" ' +
+  'style="color:var(--lanterna)" aria-hidden="true">' +
+  '<circle cx="12" cy="12" r="5.4" fill="currentColor" opacity=".22"/>' +
+  '<path d="M12 5.2c3 0 5 2.2 5 5.2 0 3.4-2.2 5-2.2 7.4 0 .9-1.1 1.4-2.8 1.4s-2.8-.5-2.8-1.4c0-2.4-2.2-4-2.2-7.4 0-3 2-5.2 5-5.2z" ' +
+  'stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"/>' +
+  '<circle cx="10.2" cy="10.4" r=".95" fill="currentColor"/><circle cx="13.8" cy="10.4" r=".95" fill="currentColor"/></svg>';
+
+/* ------------------------------- sentiero -------------------------------- */
+let carta = null, svelata = false, indiziUsati = 0, spiritoInCarta = false;
+let sessione = { fatte:0, ok:0, nuove:0, xp:0, inizio:0, catena:0, catenaMax:0, spiriti:0 };
+
+function mostraVista(nome){
+  if(sfida.attiva && nome !== "radura") fermaSfida(false);
+  if(nome !== "sentiero") scordaAnnulla();
+  $$(".vista").forEach(v => v.classList.remove("attiva"));
+  $("#v-" + nome).classList.add("attiva");
+  $$(".navigazione button").forEach(b => b.setAttribute("aria-current", String(b.dataset.vista === nome)));
+  window.scrollTo({ top:0, behavior:"smooth" });
+  if(nome === "valle") aggiornaValle();
+  if(nome === "quaderno") disegnaQuaderno();
+  if(nome === "santuario") disegnaSantuario();
+}
+function saluto(){
+  const h = new Date().getHours();
+  return h < 5 ? "Notte fonda" : h < 12 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
+}
+function aggiornaValle(){
+  allineaGiornata();
+  const dovute = scadute().length, nuove = Math.min(quotaNuove(), nuoveDisponibili().length);
+  const fiori = ATTIVI.reduce((n,i) => n + (stadioLemma(i) >= 3 ? 1 : 0), 0);
+  $("#n-ripasso").textContent = dovute; $("#n-nuove").textContent = nuove;
+  $("#n-fiori").textContent = fiori; $("#n-serie").textContent = S.serie.n;
+  $("#titolo-valle").textContent = saluto();
+  const tot = dovute + nuove;
+  $("#sottotitolo-valle").textContent = tot ? "Ti aspettano " + tot + (tot === 1 ? " carta." : " carte.")
+                                            : "Nessuna carta in scadenza: la valle riposa.";
+  if(S.imp.cat && S.imp.cat !== "tutte"){
+    const el = ATTIVI.filter(i => inCategoria(i));
+    const b = bilancio(el);
+    $("#sottotitolo-valle").textContent = nomeAmbito(S.imp.cat) + " · " + rigaBilancio(b);
+  }
+  $("#avvia").disabled = tot === 0;
+  $("#sotto-avvia").textContent = tot === 0 ? "nulla da ripassare"
+    : tot === 1 ? "una carta pronta" : tot + " carte pronte";
+  const avviati = ATTIVI.reduce((n,i) => n + (stadioLemma(i) > 0 ? 1 : 0), 0);
+  const quota = 100*avviati/Math.max(1, ATTIVI.length);
+  $$("#crescita .cresce").forEach(g => g.classList.toggle("spuntata", quota >= +g.dataset.soglia));
+  $("#record-sfida").textContent = S.record.radura;
+  $("#sotto-sfida").textContent = "sfida a tempo · record " + S.record.radura;
+  dipingiGrado(); disegnaProve();
+}
+function quando(ts){
+  const d = ts - Date.now();
+  if(d < 3600000) return "fra " + Math.max(1, Math.round(d/MINUTO)) + " minuti";
+  if(d < GIORNO) return "fra " + Math.round(d/3600000) + " ore";
+  const g = Math.round(d/GIORNO);
+  return g <= 1 ? "domani" : "fra " + g + " giorni";
+}
+
+function avviaSessione(){
+  sessione = { fatte:0, ok:0, nuove:0, xp:0, inizio:Date.now(), catena:0, catenaMax:0, spiriti:0 };
+  mostraVista("sentiero"); serviCarta();
+}
+function serviCarta(){
+  carta = prossima();
+  if(!carta){ concludi(); return; }
+  mostraCarta();
+}
+function mostraCarta(){
+  svelata = false; indiziUsati = 0;
+  const d = lemma(carta.i), prod = carta.v === "p";
+  const st = stato(carta.i, carta.v), stadio = stadioCarta(st);
+  spiritoInCarta = forseSpirito(carta);
+  $("#scheda").classList.toggle("abitata", spiritoInCarta);
+  $("#alone-spirito").hidden = !spiritoInCarta;
+  $("#etichetta-verso").textContent = prod ? "produzione" : "riconoscimento";
+  $("#etichetta-verso").classList.toggle("produzione", prod);
+  $("#simbolo-categoria").innerHTML = glifoCategoria(d.c);
+  const sigla = siglaUnita(d.u);
+  const ridondante = sigla.toLowerCase().startsWith(d.c.toLowerCase());
+  $("#nome-categoria").textContent = ridondante ? "" : d.c;
+  $("#sigla-unita").textContent = sigla;
+  $("#glifo-stadio").innerHTML = glifoStadio(stadio, 22);
+  $("#nome-stadio").textContent = spiritoInCarta ? "spirito smarrito" : carta.nuova ? "nuova" : STADI[stadio];
+  if(spiritoInCarta) $("#glifo-stadio").innerHTML = glifoSpirito(22);
+  const s = $("#stimolo");
+  s.textContent = prod ? d.s.join(" · ") : d.k;
+  s.classList.toggle("latino", prod); s.lang = prod ? "it" : "ko";
+  $("#risposta").hidden = true; $("#risposta").innerHTML = "";
+  $("#giudizi").hidden = true; $("#svela").hidden = false;
+  $("#gia-nota").hidden = !carta.nuova;
+  $("#pronuncia").hidden = prod || !voceDisponibile();   // nella WebView speechSynthesis non esiste
+  $("#pila-indizi").innerHTML = "";
+  $("#indizi").hidden = quantiIndizi(d, carta.v) === 0; $("#chiedi").disabled = false;
+  dipingiLucciole();
+  const dig = prod && S.imp.digita;
+  $("#zona-digitazione").hidden = !dig;
+  if(dig){ const c = $("#campo-risposta"); c.value = ""; c.className = ""; setTimeout(() => c.focus(), 60); }
+  const resta = rimanenti();
+  $("#posizione-coda").textContent = resta ? resta + " carte in coda" : "ultima carta";
+  const q = sessione.fatte + resta > 0 ? sessione.fatte/(sessione.fatte + resta) : 1;
+  $("#lanterna").setAttribute("transform",
+    "translate(" + (4 + q*392) + "," + (24 - Math.sin(q*Math.PI)*12) + ")");
+  if(!prod && S.imp.voce) parla(d.k);
+  const base = st || nuovaStato();
+  $$(".giudizio .quando").forEach(e => e.textContent = anteprima(base, +e.dataset.q));
+  dipingiCatena();
+}
+function dipingiLucciole(){
+  const n = carta ? quantiIndizi(lemma(carta.i), carta.v) : 3;
+  $("#lucciole").innerHTML = Array.from({ length:n }, (_,k) => '<i class="' + (k < n - indiziUsati ? "" : "spenta") + '"></i>').join("");
+  $("#chiedi").querySelector("span").textContent = indiziUsati === 0 ? "Chiedi alle lucciole"
+    : indiziUsati < n ? "Ancora un indizio" : "Le lucciole tacciono";
+}
+function dipingiCatena(){
+  const c = $("#catena");
+  c.classList.toggle("viva", sessione.catena >= 3);
+  $("#catena-n").textContent = "catena ×" + sessione.catena;
+}
+function chiediIndizio(){
+  if(!carta || svelata) return;
+  const d = lemma(carta.i), quanti = quantiIndizi(d, carta.v);
+  if(indiziUsati >= quanti) return;
+  const testo = indizio(d, carta.v, indiziUsati);
+  const n = document.createElement("div");
+  n.className = "indizio";
+  n.innerHTML = '<span class="grado-indizio">' + TITOLI_INDIZIO[indiziUsati] + "</span>" + testo;
+  $("#pila-indizi").appendChild(n);
+  indiziUsati++; S.storia.indizi++;
+  dipingiLucciole();
+  if(indiziUsati >= quanti) $("#chiedi").disabled = true;
+  suono("indizio");
+}
+function svela(){
+  if(svelata || !carta) return;
+  svelata = true;
+  const d = lemma(carta.i), prod = carta.v === "p", r = $("#risposta");
+  r.innerHTML = "<ul>" + (prod ? '<li class="coreano" lang="ko">' + esc(d.k) + "</li>"
+                                : d.s.map(x => "<li>" + esc(x) + "</li>").join("")) + "</ul>" +
+                (d.n ? '<p class="postilla">' + esc(d.n) + "</p>" : "");
+  r.hidden = false;
+  $("#svela").hidden = true; $("#giudizi").hidden = false; $("#gia-nota").hidden = true;
+  $("#chiedi").disabled = true;
+  if(document.activeElement === $("#campo-risposta")) $("#campo-risposta").blur();
+  if(prod && S.imp.digita){
+    const c = $("#campo-risposta");
+    c.className = c.value.trim() ? (confronta(c.value, d) ? "giusto" : "sbagliato") : "";
+  }
+  if(S.imp.voce && prod) parla(d.k);
+}
+const normalizzaHangul = t => (t || "").normalize("NFC").replace(/\([^)]*\)/g,"").replace(/[\s.,!?·~-]/g,"");
+function confronta(scritto, d){
+  const varianti = [d.k, ...((d.n || "").startsWith("Varianti:") ? d.n.slice(9).split(",") : [])];
+  const s = normalizzaHangul(scritto);
+  return !!s && varianti.some(v => normalizzaHangul(v) === s);
+}
+
+const XP_BASE = [3,7,11,15], COSTO_INDIZI = [0,3,5,7];
+function giudica(voto, bottone){
+  if(!carta || !svelata) return;
+  fotografa();
+  allineaGiornata();
+  const k = idc(carta.i, carta.v), prima = S.c[k] || nuovaStato(), nuova = !S.c[k];
+  const stadioPrima = stadioLemma(carta.i);
+  S.c[k] = pianifica(prima, voto);
+  const stadioDopo = stadioLemma(carta.i);
+
+  if(voto >= 2){ sessione.catena++; sessione.catenaMax = Math.max(sessione.catenaMax, sessione.catena); }
+  else sessione.catena = 0;
+  S.g.catena = Math.max(S.g.catena, sessione.catenaMax);
+  const moltiplicatore = 1 + Math.min(3, Math.floor(sessione.catena/4))*0.25;
+  const guadagno = Math.max(1, Math.round(XP_BASE[voto]*moltiplicatore) - COSTO_INDIZI[indiziUsati] + (nuova ? 4 : 0));
+  aggiungiXP(guadagno, bottone);
+  sessione.xp += guadagno;
+
+  if(nuova){ S.g.nuove++; sessione.nuove++; }
+  else { S.storia.tot++; if(voto > 0) S.storia.ok++; }
+  S.g.fatte++; sessione.fatte++; if(voto > 0) sessione.ok++;
+  suono(voto === 0 ? "errore" : voto === 1 ? "quasi" : "giusto");
+
+  if(spiritoInCarta){
+    if(voto >= 2){
+      const extra = guadagno*(PREMIO_SPIRITO - 1);
+      aggiungiXP(extra, bottone);
+      sessione.xp += extra; sessione.spiriti++;
+      liberaSpirito(carta.i);
+    } else {
+      avvisa("Lo spirito si è dileguato nella nebbia. Tornerà.", 3000);
+    }
+    spiritoInCarta = false;
+  }
+  if(stadioDopo > stadioPrima && stadioDopo >= 3){
+    S.g.fiori++;
+    festeggia(glifoStadio(stadioDopo, 46), esc(lemma(carta.i).k),
+      stadioDopo === 4 ? "ha dato frutto" : "è fiorita");
+  }
+  const d = oggi();
+  if(S.serie.ultimo !== d){
+    S.serie.n = S.serie.ultimo === oggi(Date.now() - GIORNO) ? S.serie.n + 1 : 1;
+    S.serie.ultimo = d;
+  }
+  verificaProve(); salva(); serviCarta();
+}
+function concludi(){
+  scriviArchivio();
+  const min = Math.max(1, Math.round((Date.now() - sessione.inizio)/MINUTO));
+  const tenuta = sessione.fatte ? Math.round(100*sessione.ok/sessione.fatte) : 0;
+  $("#bilancio").innerHTML =
+    "<div><b>" + sessione.fatte + "</b><span>carte</span></div>" +
+    "<div><b>" + sessione.nuove + "</b><span>semi</span></div>" +
+    "<div><b>×" + sessione.catenaMax + "</b><span>catena più lunga</span></div>" +
+    "<div><b>" + tenuta + "%</b><span>al primo colpo</span></div>" +
+    "<div><b>" + sessione.xp + "</b><span>semi di luce</span></div>" +
+    (sessione.spiriti ? "<div><b>" + sessione.spiriti + "</b><span>spiriti liberati</span></div>" : "");
+  const att = Object.values(S.c).map(x => x.s).filter(s => s > Date.now()).sort((a,b) => a-b)[0];
+  $("#titolo-congedo").textContent = sessione.fatte ? "Il sentiero finisce qui" : "Niente da ripassare";
+  $("#testo-congedo").textContent = sessione.fatte
+    ? (att ? "Le prossime carte tornano " + quando(att) + ". Lasciare riposare la memoria fa parte del metodo."
+           : "Hai esaurito la coda di oggi.")
+    : "Torna più tardi, oppure alza il numero di semi nuovi al giorno.";
+  mostraVista("congedo");
+}
+
+/* ================================ RADURA ================================= */
+let sfida = { attiva:false, punti:0, catena:0, catenaMax:0, fine:0, orologio:null, corrente:null, bloccata:false };
+const DURATA_SFIDA = 60000;
+
+function serbatoio(){
+  const insieme = new Set();
+  for(const k in S.c){ const i = +k.split("|")[0]; if(ATTIVO.has(i)) insieme.add(i); }
+  const visti = [...insieme];
+  return visti.length >= 12 ? visti : ATTIVI;
+}
+const pesca = a => a[Math.floor(Math.random()*a.length)];
+
+function avviaSfida(){
+  sfida = { attiva:true, punti:0, catena:0, catenaMax:0, fine:Date.now() + DURATA_SFIDA,
+            orologio:null, corrente:null, bloccata:false };
+  $("#punti-sfida").textContent = "0";
+  const avviati = ATTIVI.reduce((n,i) => n + (stadioLemma(i) > 0 ? 1 : 0), 0);
+  const quota = 100*avviati/Math.max(1, ATTIVI.length);
+  $$("#crescita .cresce").forEach(g => g.classList.toggle("spuntata", quota >= +g.dataset.soglia));
+  $("#record-sfida").textContent = S.record.radura;
+  $("#catena-sfida").textContent = "—";
+  mostraVista("radura");
+  nuovaDomanda();
+  sfida.orologio = setInterval(() => {
+    const resta = Math.max(0, sfida.fine - Date.now());
+    $("#tempo-sfida").style.width = (100*resta/DURATA_SFIDA).toFixed(1) + "%";
+    if(resta <= 0) fermaSfida(true);
+  }, 250);
+}
+function nuovaDomanda(){
+  const pool = serbatoio();
+  const i = pesca(pool);
+  const verso = Math.random() < .55 ? "r" : "p";
+  const d = lemma(i);
+  const vicini = (INDICE_CAT[d.c] || []).filter(j => j !== i);
+  const testo = j => verso === "r" ? lemma(j).s[0] : lemma(j).k;
+  const distrattori = [];
+  let tentativi = 0;
+  while(distrattori.length < 3 && tentativi++ < 200){
+    const fonte = (vicini.length >= 3 && Math.random() < .8) ? vicini : ATTIVI;
+    const j = pesca(fonte);
+    if(j === i || distrattori.includes(j)) continue;
+    if(testo(j) === testo(i) || distrattori.some(x => testo(x) === testo(j))) continue;
+    distrattori.push(j);
+  }
+  const scelte = [i, ...distrattori].sort(() => Math.random() - .5);
+  sfida.corrente = { i, verso, scelte };
+  sfida.bloccata = false;
+  $("#traccia-sfida").textContent = verso === "r" ? "che cosa significa" : "come si dice";
+  const q = $("#quesito");
+  q.textContent = verso === "r" ? d.k : d.s[0];
+  q.classList.toggle("latino", verso === "p");
+  q.lang = verso === "r" ? "ko" : "it";
+  $("#opzioni").innerHTML = scelte.map((j,n) =>
+    '<button class="opzione' + (verso === "r" ? "" : " coreano") + '" data-j="' + j + '" data-n="' + n + '">' +
+    esc(testo(j)) + "</button>").join("");
+  $$("#opzioni .opzione").forEach(b => b.onclick = () => rispondi(+b.dataset.j, b));
+}
+function rispondi(j, bottone){
+  if(sfida.bloccata || !sfida.corrente) return;
+  sfida.bloccata = true;
+  const giusto = j === sfida.corrente.i;
+  $$("#opzioni .opzione").forEach(b => {
+    b.disabled = true;
+    if(+b.dataset.j === sfida.corrente.i) b.classList.add("esatta");
+  });
+  if(giusto){
+    sfida.punti++; sfida.catena++;
+    sfida.catenaMax = Math.max(sfida.catenaMax, sfida.catena);
+    $("#punti-sfida").textContent = sfida.punti;
+    $("#catena-sfida").textContent = sfida.catena >= 3 ? "catena ×" + sfida.catena : "—";
+    volatile("+1", bottone); suono("giusto");
+  } else {
+    sfida.catena = 0; $("#catena-sfida").textContent = "—";
+    bottone.classList.add("errata"); suono("errore");
+  }
+  setTimeout(() => { if(sfida.attiva) nuovaDomanda(); }, giusto ? 380 : 950);
+}
+function fermaSfida(conclusa){
+  if(!sfida.attiva) return;
+  clearInterval(sfida.orologio);
+  sfida.attiva = false;
+  if(!conclusa) return;
+  allineaGiornata();
+  const premio = sfida.punti*5 + sfida.catenaMax*2;
+  aggiungiXP(premio);
+  S.g.radura = Math.max(S.g.radura, sfida.punti);
+  const nuovoRecord = sfida.punti > S.record.radura;
+  if(nuovoRecord) S.record.radura = sfida.punti;
+  $("#bilancio").innerHTML =
+    "<div><b>" + sfida.punti + "</b><span>punti</span></div>" +
+    "<div><b>×" + sfida.catenaMax + "</b><span>catena più lunga</span></div>" +
+    "<div><b>" + premio + "</b><span>semi di luce</span></div>" +
+    "<div><b>" + S.record.radura + "</b><span>record</span></div>";
+  $("#titolo-congedo").textContent = nuovoRecord ? "Record della radura" : "Il tempo è finito";
+  $("#testo-congedo").textContent = nuovoRecord
+    ? "Nessuna corsa era andata così lontano."
+    : "La radura non tocca gli intervalli di ripasso: è puro esercizio di velocità.";
+  if(nuovoRecord){ festeggia(glifoStadio(4, 46), sfida.punti + " punti", "nuovo record"); suono("prova"); }
+  verificaProve(); salva();
+  mostraVista("congedo");
+}
+
+/* =============================== QUADERNO ================================ */
+let limite = 120;
+function filtra(){
+  const q = $("#cerca").value.trim().toLowerCase();
+  const cat = $("#filtro-categoria").value, st = $("#filtro-stato").value;
+  const base = st === "eliminate" ? Object.keys(S.via).map(Number).sort((a,b) => a-b) : ATTIVI;
+  const out = base.map(i => ({ d:lemma(i), i })).filter(({d,i}) => {
+    if(!d || !nellAmbito(i, cat)) return false;
+    if(st === "segnalate"){ if(!S.segn[i]) return false; }
+    else if(st === "sospese"){ if(!sospesa(i)) return false; }
+    else if(st === "mie"){ if(i < BASE_MIE) return false; }
+    else if(st === "modificate"){ if(!S.mod[i]) return false; }
+    else if(st !== "tutte" && st !== "eliminate" && stadioLemma(i) !== +st) return false;
+    if(!q) return true;
+    return (d.k + " " + d.s.join(" ") + " " + (d.n || "") + " " + d.c).toLowerCase().includes(q);
+  });
+  if(st === "segnalate") out.sort((a,b) => S.segn[b.i] - S.segn[a.i]);
+  return out;
+}
+let ultimiFiltrati = [];
+function disegnaQuaderno(){
+  const ris = filtra(), e = $("#elenco");
+  ultimiFiltrati = ris.map(x => x.i);
+  const b = bilancio(ris.map(x => x.i));
+  const nSosp = Object.keys(S.sosp).filter(i => ATTIVO.has(+i)).length;
+  $("#riepilogo-quaderno").textContent = ris.length + " parole su " + ATTIVI.length +
+    " · " + b.avviati + " ripassate" + (b.fiore ? ", " + b.fiore + " in fiore" : "") +
+    (nSosp ? " · " + nSosp + " sospese" : "");
+  $("#azione-massa").disabled = !ris.length;
+  if(!ris.length){
+    const q = $("#cerca").value.trim();
+    e.innerHTML = '<div class="vuoto">Nessuna parola corrisponde ai filtri.' +
+      (q ? '<br><button class="mite" id="aggiungi-cercata">Aggiungi «' + esc(q) + '» come carta</button>' : "") + "</div>";
+    const a = $("#aggiungi-cercata");
+    if(a) a.onclick = () => apriEditor(null, /[\uac00-\ud7a3]/.test(q) ? { k:q } : { k:"", s:[q] });
+    $("#mostra-altro").hidden = true; return; }
+  e.innerHTML = ris.slice(0, limite).map(({d,i}) => {
+    const s = stadioLemma(i), via = eliminata(i);
+    const marchi = (via ? '<span class="marchio sosp">eliminata</span>' : "") +
+      (sospesa(i) ? '<span class="marchio sosp">sospesa</span>' : "") +
+      (S.segn[i] ? '<span class="marchio segn">non la so</span>' : "") +
+      (i >= BASE_MIE ? '<span class="marchio">tua</span>' : S.mod[i] ? '<span class="marchio">modificata</span>' : "");
+    return '<div class="voce s' + s + (sospesa(i) || via ? " sospesa" : "") + '" data-i="' + i +
+      '" tabindex="0" role="button" aria-expanded="false"><span class="lemma" lang="ko">' + esc(d.k) + "</span>" +
+      '<span class="glossa">' + esc(d.s.join(" · ")) + (d.n ? "<em>" + esc(d.n) + "</em>" : "") +
+      (marchi ? '<span class="marchi">' + marchi + "</span>" : "") + "</span>" +
+      '<span class="sigla">' + glifoStadio(s, 20) + "<span>" + STADI[s] +
+      '<em style="display:block;font-style:normal;opacity:.7">' + esc(siglaUnita(d.u)) + "</em></span></span></div>";
+  }).join("");
+  const resto = ris.length - limite;
+  $("#mostra-altro").hidden = resto <= 0;
+  $("#mostra-altro").textContent = "Mostra altre " + Math.min(120, resto) + " parole";
+}
+
+/* =============================== SANTUARIO =============================== */
+/* Bilancio di un insieme di lemmi: quanti toccati, quanti in fiore,
+   quante ripetizioni complessive. Serve identico per gruppo e per regione. */
+function bilancio(elenco){
+  let avviati = 0, fiore = 0, ripassi = 0;
+  elenco.forEach(i => {
+    const s = stadioLemma(i);
+    if(s > 0) avviati++;
+    if(s >= 3) fiore++;
+    ["r","p"].forEach(v => { const st = stato(i,v); if(st) ripassi += st.r; });
+  });
+  return { n:elenco.length, avviati, fiore, ripassi, quota: elenco.length ? avviati/elenco.length : 0 };
+}
+function rigaBilancio(b){
+  return b.avviati + " di " + b.n + " parole ripassate" +
+    (b.fiore ? " · " + b.fiore + " in fiore" : "") +
+    (b.ripassi ? " · " + b.ripassi + " ripetizioni" : "");
+}
+
+function disegnaBosco(){
+  const b = $("#bosco");
+  if(!S.spiriti.length){
+    b.innerHTML = '<p class="bosco-vuoto">Il bosco è ancora silenzioso. Gli spiriti si nascondono nelle parole già piantate, mai in quelle nuove: continua a ripassare e prima o poi una carta si accenderà.</p>';
+  } else {
+    b.innerHTML = S.spiriti.filter(i => lemma(i)).map(i =>
+      '<span class="mota" title="' + esc(lemma(i).s.join(" · ")) + '">' +
+      glifoSpirito(16) + '<span lang="ko">' + esc(lemma(i).k) + "</span></span>").join("");
+  }
+  const n = S.spiriti.length, al = 10 - (n % 10);
+  $("#guida-bosco").textContent = n
+    ? n + (n === 1 ? " spirito liberato" : " spiriti liberati") + " · ancora " + al + " al prossimo dono della valle."
+    : "Una carta di ripasso su venti nasconde uno spirito smarrito: liberarlo vale tre volte il richiamo.";
+}
+
+function disegnaRaccolte(){
+  const perRaccolta = {};
+  UNITA.forEach((_,k) => (perRaccolta[raccoltaDi(k)] = perRaccolta[raccoltaDi(k)] || []).push(k));
+  const raccolte = Object.keys(perRaccolta).map(Number).sort((a,b) => rangoRaccolta(a) - rangoRaccolta(b));
+  const opzioniRacc = j => raccolte.map(x =>
+    '<option value="' + x + '"' + (x === j ? " selected" : "") + ">" + esc(nomeRaccolta(x)) + "</option>").join("");
+  $("#raccolte").innerHTML = raccolte.map(j => {
+    const righe = perRaccolta[j].sort((a,b) => rangoUnita(a) - rangoUnita(b)).map(k => {
+      const b = bilancio(INDICE_UNITA[k] || []);
+      return '<div class="unita">' +
+        '<button class="etichetta" data-rinomina-u="' + k + '"><b>' + esc(nomeUnita(k)) + "</b>" +
+        "<span>" + rigaBilancio(b) + "</span></button>" +
+        '<span class="avanzamento"><i style="width:' + (100*b.quota).toFixed(0) + '%"></i></span>' +
+        '<select data-sposta="' + k + '" aria-label="Raccolta del gruppo">' + opzioniRacc(j) + "</select></div>";
+    }).join("");
+    const tot = []; perRaccolta[j].forEach(k => tot.push(...(INDICE_UNITA[k] || [])));
+    const bv = bilancio(tot);
+    return '<div class="raccolta"><h4>' + esc(nomeRaccolta(j)) +
+      '<button data-rinomina-v="' + j + '">rinomina</button>' +
+      '<em class="conto-raccolta">' + bv.avviati + "/" + bv.n + "</em></h4>" +
+      '<p class="riassunto">' + rigaBilancio(bv) + "</p>" + righe + "</div>";
+  }).join("");
+  $$("#raccolte [data-rinomina-u]").forEach(b => b.onclick = () => {
+    const k = +b.dataset.rinominaU;
+    const v = prompt("Nome del gruppo", nomeUnita(k));
+    if(v === null) return;
+    S.nomi.u[k] = v.trim() || undefined;
+    if(!S.nomi.u[k]) delete S.nomi.u[k];
+    salva(); disegnaRaccolte(); riempiSelettori();
+  });
+  $$("#raccolte [data-rinomina-v]").forEach(b => b.onclick = () => {
+    const j = +b.dataset.rinominaV;
+    const v = prompt("Nome della raccolta", nomeRaccolta(j));
+    if(v === null) return;
+    S.nomi.v[j] = v.trim() || undefined;
+    if(!S.nomi.v[j]) delete S.nomi.v[j];
+    salva(); disegnaRaccolte(); riempiSelettori();
+  });
+  $$("#raccolte [data-sposta]").forEach(s => s.onchange = () => {
+    S.nomi.a[+s.dataset.sposta] = +s.value;
+    salva(); disegnaRaccolte(); riempiSelettori();
+  });
+}
+
+function disegnaSantuario(){
+  disegnaBosco(); disegnaRaccolte();
+  $("#spiriti").innerHTML = CATEGORIE.map(c => {
+    const b = bilancio(INDICE_CAT[c]);
+    const qf = b.fiore/b.n;
+    const t = qf >= .75 ? 3 : qf >= .35 ? 2 : qf > 0 ? 1 : 0;
+    return '<div class="spirito t' + t + '"><div class="tondo">' +
+      '<svg width="26" height="26" viewBox="0 0 24 24" style="color:' +
+      (t ? "var(--muschio-cupo)" : "var(--inchiostro-tenue)") + '">' + (GLIFI[c] || GLIFO_BASE) + "</svg></div>" +
+      '<div class="nome">' + esc(c) + "</div>" +
+      '<div class="quota"><b>' + b.avviati + "/" + b.n + "</b> ripassate</div>" +
+      '<div class="avanzamento"><i style="width:' + (100*b.quota).toFixed(0) + '%"></i></div>' +
+      '<div class="quota">' + b.fiore + " in fiore</div></div>";
+  }).join("");
+
+  const conta = [0,0,0,0,0];
+  ATTIVI.forEach(i => conta[stadioLemma(i)]++);
+  $("#legenda-stadi").innerHTML = STADI.map((n,s) =>
+    '<div><i style="background:' + COLORI_STADIO[s] + '"></i>' + n + "<b>" + conta[s] + "</b></div>").join("");
+
+  const secchi = new Array(7).fill(0), ora = Date.now();
+  Object.keys(S.c).filter(k => inGioco(+k.split("|")[0])).map(k => S.c[k]).forEach(x => {
+    const g = Math.floor((x.s - ora)/GIORNO);
+    if(x.s <= ora) secchi[0]++; else if(g >= 0 && g < 7) secchi[g]++;
+  });
+  const max = Math.max(1, ...secchi);
+  $("#previsione").innerHTML = secchi.map((n,i) =>
+    '<div style="height:' + (100*n/max) + '%" title="' + n + ' carte"><span>' +
+    (i ? "+" + i : "oggi") + "</span></div>").join("");
+
+  const t = S.storia.tot ? Math.round(100*S.storia.ok/S.storia.tot) : null;
+  $("#cronaca").innerHTML =
+    "<div>Semi di luce<b>" + S.xp + "</b></div>" +
+    "<div>Livello<b>" + livello() + "</b></div>" +
+    "<div>Ripassi superati<b>" + (t === null ? "—" : t + "%") + "</b></div>" +
+    "<div>Indizi chiesti<b>" + S.storia.indizi + "</b></div>" +
+    "<div>Spiriti liberati<b>" + S.spiriti.length + "</b></div>" +
+    "<div>Record radura<b>" + S.record.radura + "</b></div>" +
+    "<div>Giorni di fila<b>" + S.serie.n + "</b></div>";
+
+  const quando = S.ts
+    ? new Date(S.ts).toLocaleString("it-IT", { day:"numeric", month:"long", hour:"2-digit", minute:"2-digit" })
+    : "—";
+  $("#dove-salvato").innerHTML = soloMemoria
+    ? "Nessun archivio disponibile qui: la partita <b>si perde alla chiusura</b>. Esportala per conservarla."
+    : "Partita conservata in <b>" + depositi[0].nome + "</b>" +
+      (depositi.length > 1 ? " (più una copia di scorta)" : "") +
+      ". Ultimo salvataggio: " + quando + ".";
+}
+
+
+/* ============================ EDITOR DELLE CARTE =========================== */
+const righe = t => (t || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+let edI = null, edDopo = null;
+function opzioniUnita(sel){
+  const perRaccolta = {};
+  UNITA.forEach((_,k) => (perRaccolta[raccoltaDi(k)] = perRaccolta[raccoltaDi(k)] || []).push(k));
+  return Object.keys(perRaccolta).map(Number).sort((a,b) => rangoRaccolta(a) - rangoRaccolta(b)).map(j =>
+    '<optgroup label="' + esc(nomeRaccolta(j)) + '">' +
+    perRaccolta[j].sort((a,b) => rangoUnita(a) - rangoUnita(b)).map(k =>
+      '<option value="' + k + '"' + (k === sel ? " selected" : "") + ">" + esc(nomeUnita(k)) + "</option>").join("") +
+    "</optgroup>").join("");
+}
+function modoIndizi(d){ return d.noInd ? "no" : d.ind ? "miei" : "auto"; }
+function mostraModoIndizi(){
+  const m = (document.querySelector('input[name="ed-ind"]:checked') || {}).value;
+  $("#ed-miei").hidden = m !== "miei";
+}
+/* i: indice da modificare, oppure null per una carta nuova; preset: campi
+   precompilati (dalla ricerca del quaderno); dopo: richiamata al salvataggio. */
+function apriEditor(i = null, preset = {}, dopo = null){
+  edI = i; edDopo = dopo;
+  const nuova = i == null, d = nuova ? { k:"", s:[], n:"", c:"", u:U_MIE } : lemma(i);
+  $("#editor-titolo").textContent = nuova ? "Nuova carta" : "Modifica la carta";
+  $("#editor-occhiello").textContent = nuova ? "una parola tua, con o senza indizi"
+    : i >= BASE_MIE ? "carta tua · " + nomeUnita(d.u)
+    : "dal lessico · " + nomeUnita(d.u) + (S.mod[i] ? " · già modificata" : "");
+  $("#ed-k").value = preset.k != null ? preset.k : d.k;
+  $("#ed-s").value = (preset.s != null ? preset.s : d.s).join("\n");
+  $("#ed-n").value = d.n || "";
+  $("#ed-c").value = nuova ? (preset.c || "") : d.c;
+  $("#ed-categorie").innerHTML = CATEGORIE.map(c => '<option value="' + esc(c) + '">').join("");
+  $("#ed-u").innerHTML = opzioniUnita(d.u);
+  const modo = modoIndizi(d);
+  $$('input[name="ed-ind"]').forEach(r => r.checked = r.value === modo);
+  $("#ed-ir").value = d.ind && d.ind.r ? d.ind.r.join("\n") : "";
+  $("#ed-ip").value = d.ind && d.ind.p ? d.ind.p.join("\n") : "";
+  mostraModoIndizi();
+  $("#ed-subito").checked = nuova;
+  $("#ed-subito").parentNode.hidden = !nuova;
+  $("#ed-sosp").checked = !nuova && sospesa(i);
+  $("#ed-elimina").hidden = nuova;
+  $("#ed-ripristina").hidden = nuova || i >= BASE_MIE || !S.mod[i];
+  $("#editor").hidden = false;
+  setTimeout(() => (nuova && !$("#ed-k").value ? $("#ed-k") : $("#ed-s")).focus(), 80);
+}
+function chiudiEditor(){ $("#editor").hidden = true; edI = null; edDopo = null; }
+function dopoModifica(i){
+  scordaAnnulla();
+  ricostruisci(); salva(); riempiSelettori();
+  const f = edDopo; chiudiEditor();
+  if(f) f(i); else rinfresca();
+}
+function rinfresca(){
+  const v = document.querySelector(".vista.attiva");
+  const nome = v ? v.id.slice(2) : "valle";
+  if(nome === "quaderno") disegnaQuaderno();
+  else if(nome === "santuario") disegnaSantuario();
+  else if(nome === "valle") aggiornaValle();
+}
+function salvaEditor(ev){
+  ev.preventDefault();
+  const k = $("#ed-k").value.trim(), s = righe($("#ed-s").value);
+  if(!k || !s.length){ avvisa("Servono la parola coreana e almeno un significato.", 4000); return; }
+  const modo = (document.querySelector('input[name="ed-ind"]:checked') || {}).value || "auto";
+  const u = +$("#ed-u").value;
+  const rec = { k, s, n:$("#ed-n").value.trim(), c:$("#ed-c").value.trim() || "Le mie parole", u:u === U_MIE ? "mie" : u };
+  if(modo === "no") rec.noInd = true;
+  if(modo === "miei") rec.ind = { r:righe($("#ed-ir").value).slice(0,3), p:righe($("#ed-ip").value).slice(0,3) };
+  let i = edI;
+  if(i == null){
+    S.mieN = Math.max(S.mieN || 0, ...S.mie.map(m => m.id - BASE_MIE)) + 1;
+    i = BASE_MIE + S.mieN;
+    S.mie.push({ id:i, ...rec, ts:Date.now() });
+  } else if(i >= BASE_MIE){
+    const m = MIE.get(i), pos = S.mie.indexOf(m);
+    S.mie[pos] = { id:i, ts:m.ts, ...rec };
+  } else {
+    const d = DATI[i], o = {};
+    if(rec.k !== d.k) o.k = rec.k;
+    if(JSON.stringify(rec.s) !== JSON.stringify(d.s)) o.s = rec.s;
+    if(rec.n !== d.n) o.n = rec.n;
+    if(rec.c !== d.c) o.c = rec.c;
+    if(rec.u !== d.u) o.u = rec.u;
+    if(rec.noInd) o.noInd = true;
+    if(rec.ind) o.ind = rec.ind;
+    if(Object.keys(o).length) S.mod[i] = o; else delete S.mod[i];
+  }
+  if($("#ed-sosp").checked) S.sosp[i] = 1; else delete S.sosp[i];
+  const subito = edI == null && $("#ed-subito").checked;
+  const eraNuova = edI == null;
+  ricostruisci();
+  if(subito) nonLaSo(i, true);
+  dopoModifica(i);
+  avvisa(eraNuova ? (subito ? "Carta creata: è già in cima al sentiero." : "Carta creata: entrerà fra i semi nuovi.")
+                  : "Carta aggiornata.", 3000);
+}
+function eliminaCarta(i){
+  const d = lemma(i);
+  if(i >= BASE_MIE){
+    if(!confirm("Eliminare definitivamente «" + d.k + "» e i suoi progressi?")) return;
+    S.mie = S.mie.filter(m => m.id !== i);
+    delete S.c[idc(i,"r")]; delete S.c[idc(i,"p")];
+    delete S.sosp[i]; delete S.segn[i];
+    S.spiriti = S.spiriti.filter(x => x !== i);
+  } else {
+    if(!confirm("Togliere «" + d.k + "» dal mazzo? I progressi restano: la carta si ripristina dal quaderno, filtro «Eliminate».")) return;
+    S.via[i] = 1;
+  }
+  dopoModifica(i);
+  avvisa("Carta eliminata.", 2600);
+}
+function ripristinaCarta(i){
+  if(i >= BASE_MIE) return;
+  delete S.via[i]; delete S.mod[i];
+  ricostruisci(); salva(); riempiSelettori();
+}
+
+/* ============================ SOSPENSIONE ================================ */
+function sospendi(i, si = true){
+  scordaAnnulla();
+  if(si) S.sosp[i] = 1; else delete S.sosp[i];
+  salva();
+}
+
+/* ========================= «NON LA SO» DAL QUADERNO ======================
+   La parola entra subito nel sentiero come carta da (ri)apprendere: se non
+   era mai stata vista nasce in apprendimento con scadenza immediata; se era
+   già in ripasso subisce una lacuna, come una risposta persa, e torna nei
+   passi brevi. Un'eventuale sospensione cade. */
+function nonLaSo(i, silenzioso = false){
+  scordaAnnulla();
+  allineaGiornata();
+  // la scadenza viene retrodatata di dieci anni: la coda ordina per scadenza,
+  // e la parola deve passare davanti anche agli arretrati di vecchia data
+  const ora = Date.now() - 3650*GIORNO, va = versiAttivi();
+  ["r","p"].forEach(v => {
+    const k = idc(i,v), st = S.c[k];
+    if(!va.includes(v)) return;
+    if(v === "p" && !st && S.imp.verso !== "prod") return;   // la produzione si sblocca dal riconoscimento
+    if(!st){ S.c[k] = { ...nuovaStato(), s:ora }; return; }
+    if(st.f === "rip")
+      S.c[k] = { ...st, f:"riapp", p:0, l:st.l + 1, ef:Math.max(1.3, st.ef - 0.2),
+                 i:Math.max(1, Math.round(st.i*0.45)), s:ora };
+    else S.c[k] = { ...st, p:0, s:ora };
+  });
+  delete S.sosp[i];
+  S.segn[i] = Date.now();
+  salva();
+  if(!silenzioso) avvisa("«" + lemma(i).k + "» è in cima al sentiero.", 2600);
+}
+
+/* =============================== TEMA ==================================== */
+const mqNotte = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+const temaEffettivo = () => {
+  const t = S.imp.tema || "auto";
+  return t === "auto" ? (mqNotte && mqNotte.matches ? "notte" : "giorno") : t;
+};
+const ICONE_TEMA = {
+  giorno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  notte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>'
+};
+function applicaTema(){
+  const t = temaEffettivo(), notte = t === "notte";
+  document.documentElement.setAttribute("data-tema", t);
+  const mc = document.querySelector('meta[name="theme-color"]'), cs = document.querySelector('meta[name="color-scheme"]');
+  if(mc) mc.setAttribute("content", notte ? "#0d1820" : "#cfe6ee");
+  if(cs) cs.setAttribute("content", notte ? "dark" : "light");
+  const b = $("#tema-rapido");
+  if(b){ b.innerHTML = ICONE_TEMA[t]; b.title = notte ? "Passa al tema diurno" : "Passa al tema notturno";
+         b.setAttribute("aria-label", b.title); }
+  if(window.ValleVoce && typeof window.ValleVoce.barre === "function"){ try{ window.ValleVoce.barre(t); }catch(e){} }
+}
+if(mqNotte){
+  const segui = () => { if((S.imp.tema || "auto") === "auto") applicaTema(); };
+  if(mqNotte.addEventListener) mqNotte.addEventListener("change", segui); else if(mqNotte.addListener) mqNotte.addListener(segui);
+}
+
+/* ===================== ANNULLA L'ULTIMO GIUDIZIO ========================= */
+let ultimo = null;
+/* L'annullamento vale solo per l'ultimo giudizio del sentiero: qualunque
+   altra modifica alla partita lo fa decadere, perché ripristinerebbe anche
+   quella. */
+function scordaAnnulla(){ ultimo = null; const b = $("#annulla"); if(b) b.hidden = true; }
+function fotografa(){ ultimo = { S:JSON.stringify(S), carta, sessione:{ ...sessione } }; $("#annulla").hidden = false; }
+function annullaGiudizio(){
+  if(!ultimo) return;
+  S = JSON.parse(ultimo.S); sessione = ultimo.sessione; carta = ultimo.carta; ultimo = null;
+  $("#annulla").hidden = true;
+  ricostruisci(); salva(); dipingiGrado(); disegnaProve();
+  if(!$("#v-sentiero").classList.contains("attiva")) mostraVista("sentiero");
+  mostraCarta();
+  avvisa("Ultimo giudizio annullato.", 2000);
+}
+
+/* ================================ EVENTI ================================= */
+function opzioniAmbito(primaVoce){
+  const perRaccolta = {};
+  UNITA.forEach((_,k) => (perRaccolta[raccoltaDi(k)] = perRaccolta[raccoltaDi(k)] || []).push(k));
+  const raccolte = Object.keys(perRaccolta).map(Number).sort((a,b) => rangoRaccolta(a) - rangoRaccolta(b));
+  return '<option value="tutte">' + primaVoce + "</option>" +
+    '<optgroup label="Regioni tematiche">' +
+      CATEGORIE.map(c => '<option value="c:' + esc(c) + '">' + esc(c) + "</option>").join("") + "</optgroup>" +
+    raccolte.map(j => '<optgroup label="' + esc(nomeRaccolta(j)) + '">' +
+      perRaccolta[j].sort((a,b) => rangoUnita(a) - rangoUnita(b))
+        .map(k => '<option value="u:' + k + '">' + esc(nomeUnita(k)) + "</option>").join("") +
+      "</optgroup>").join("");
+}
+function riempiSelettori(){
+  $("#sel-categoria").innerHTML = opzioniAmbito("Tutta la valle");
+  const fc = $("#filtro-categoria").value;
+  $("#filtro-categoria").innerHTML = opzioniAmbito("Tutta la valle");
+  if(fc) $("#filtro-categoria").value = fc;
+  if(!$("#filtro-categoria").value) $("#filtro-categoria").value = "tutte";
+  $("#sel-categoria").value = S.imp.cat;
+  if(!$("#sel-categoria").value){ $("#sel-categoria").value = "tutte"; }
+  $("#sel-tema").value = S.imp.tema || "auto";
+  $("#sel-verso").value = S.imp.verso;
+  $("#num-nuove").value = S.imp.nuove;
+  spunta($("#int-digitazione"), S.imp.digita);
+  spunta($("#int-voce"), S.imp.voce);
+  spunta($("#int-suoni"), S.imp.suoni);
+}
+const spunta = (el, v) => el.setAttribute("aria-checked", String(!!v));
+
+$$(".navigazione button").forEach(b => b.onclick = () => mostraVista(b.dataset.vista));
+$("#avvia").onclick = avviaSessione;
+$("#avvia-sfida").onclick = avviaSfida;
+$("#torna-valle").onclick = () => mostraVista("valle");
+$("#svela").onclick = svela;
+$("#chiedi").onclick = chiediIndizio;
+$("#pronuncia").onclick = () => carta && parla(lemma(carta.i).k);
+$$(".giudizio").forEach(b => b.onclick = () => giudica(+b.dataset.voto, b));
+$("#campo-risposta").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); svela(); } });
+$("#gia-nota").onclick = () => {
+  if(!carta) return;
+  fotografa();
+  allineaGiornata();
+  S.c[idc(carta.i, carta.v)] = { f:"rip", p:0, ef:2.6, i:8, s:Date.now() + 8*GIORNO, r:1, l:0 };
+  S.g.nuove++; sessione.nuove++; sessione.fatte++; S.g.fatte++;
+  aggiungiXP(2); verificaProve(); salva();
+  avvisa("Messa da parte: tornerà fra otto giorni.", 2400);
+  serviCarta();
+};
+/* --------------------------- editor e quaderno --------------------------- */
+$("#modulo-carta").addEventListener("submit", salvaEditor);
+$("#ed-chiudi").onclick = chiudiEditor;
+$("#editor").addEventListener("click", e => { if(e.target === $("#editor")) chiudiEditor(); });
+$$('input[name="ed-ind"]').forEach(r => r.onchange = mostraModoIndizi);
+$("#ed-elimina").onclick = () => { if(edI != null) eliminaCarta(edI); };
+$("#ed-ripristina").onclick = () => {
+  if(edI == null) return;
+  const i = edI; delete S.mod[i];
+  dopoModifica(i); avvisa("Ripristinata la versione del lessico.", 2600);
+};
+$("#nuova-carta").onclick = () => apriEditor(null);
+$("#tema-rapido").onclick = () => {
+  S.imp.tema = temaEffettivo() === "notte" ? "giorno" : "notte";
+  applicaTema(); salva(); $("#sel-tema").value = S.imp.tema;
+};
+$("#sel-tema").onchange = e => { S.imp.tema = e.target.value; applicaTema(); salva(); };
+/* Carta in corso: modificarla la ridisegna sul posto; sospenderla la toglie
+   dalla coda e passa alla successiva. */
+$("#modifica-carta").onclick = () => {
+  if(!carta) return;
+  const qui = carta;
+  apriEditor(carta.i, {}, i => {
+    if(!inGioco(i)){ serviCarta(); return; }
+    carta = qui; const eraSvelata = svelata; mostraCarta(); if(eraSvelata) svela();
+  });
+};
+$("#sospendi-carta").onclick = () => {
+  if(!carta) return;
+  const k = lemma(carta.i).k;
+  sospendi(carta.i, true);
+  avvisa("«" + k + "» sospesa: la riattivi dal quaderno, filtro «Sospese».", 4200);
+  serviCarta();
+};
+$("#annulla").onclick = annullaGiudizio;
+function azioniVoce(i){
+  const via = eliminata(i), sosp = sospesa(i);
+  if(via) return '<button data-az="ripristina">Ripristina nel mazzo</button>';
+  return '<button class="forte" data-az="nonso">Non la so</button>' +
+    '<button data-az="modifica">Modifica</button>' +
+    '<button data-az="' + (sosp ? "riattiva" : "sospendi") + '">' + (sosp ? "Riattiva" : "Sospendi") + "</button>" +
+    (S.segn[i] ? '<button data-az="dimentica">Togli il segno</button>' : "") +
+    (voceDisponibile() ? '<button data-az="ascolta">Ascolta</button>' : "");
+}
+function apriAzioni(v){
+  const aperta = v.classList.contains("aperta");
+  $$("#elenco .voce.aperta").forEach(x => { x.classList.remove("aperta"); x.setAttribute("aria-expanded","false");
+    if(x.nextElementSibling && x.nextElementSibling.classList.contains("azioni-voce")) x.nextElementSibling.remove(); });
+  if(aperta) return;
+  const i = +v.dataset.i, bar = document.createElement("div");
+  bar.className = "azioni-voce"; bar.dataset.i = i; bar.innerHTML = azioniVoce(i);
+  v.after(bar); v.classList.add("aperta"); v.setAttribute("aria-expanded","true");
+}
+$("#elenco").addEventListener("click", e => {
+  const b = e.target.closest(".azioni-voce button");
+  if(b){
+    const i = +b.parentNode.dataset.i, az = b.dataset.az;
+    if(az === "nonso"){ nonLaSo(i); disegnaQuaderno(); }
+    else if(az === "modifica") apriEditor(i);
+    else if(az === "sospendi"){ sospendi(i, true); avvisa("Sospesa.", 1800); disegnaQuaderno(); }
+    else if(az === "riattiva"){ sospendi(i, false); avvisa("Di nuovo nel ciclo di ripasso.", 2000); disegnaQuaderno(); }
+    else if(az === "dimentica"){ delete S.segn[i]; salva(); disegnaQuaderno(); }
+    else if(az === "ripristina"){ ripristinaCarta(i); avvisa("Ripristinata.", 1800); disegnaQuaderno(); }
+    else if(az === "ascolta") parla(lemma(i).k);
+    return;
+  }
+  const v = e.target.closest(".voce");
+  if(v) apriAzioni(v);
+});
+$("#elenco").addEventListener("keydown", e => {
+  const v = e.target.closest && e.target.closest(".voce");
+  if(v && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); apriAzioni(v); }
+});
+$("#azione-massa").onchange = e => {
+  const az = e.target.value; e.target.value = "";
+  const el = ultimiFiltrati.filter(i => !eliminata(i));
+  if(!az || !el.length) return;
+  const n = el.length;
+  const testo = { sospendi:"Sospendere " + n + " parole?", riattiva:"Riattivare " + n + " parole?",
+                  nonso:"Segnare " + n + " parole come «non la so»? Entreranno tutte subito nel sentiero." }[az];
+  if(n > 1 && !confirm(testo)) return;
+  if(az === "nonso") el.forEach(i => nonLaSo(i, true));
+  else el.forEach(i => { if(az === "sospendi") S.sosp[i] = 1; else delete S.sosp[i]; });
+  salva(); disegnaQuaderno();
+  avvisa(n + (n === 1 ? " parola aggiornata." : " parole aggiornate."), 2400);
+};
+/* Con la tastiera a schermo aperta, il tocco su «Mostra la risposta» toglieva
+   il fuoco al campo prima del clic: la vista compatta si richiudeva, il
+   bottone scivolava via da sotto il dito e il clic andava perso. Il fuoco
+   resta al campo fino a quando svela() non lo rilascia da sé. */
+$("#svela").addEventListener("pointerdown", e => { if(document.activeElement === $("#campo-risposta")) e.preventDefault(); });
+$("#svela").addEventListener("mousedown", e => { if(document.activeElement === $("#campo-risposta")) e.preventDefault(); });
+$("#sel-verso").onchange = e => { S.imp.verso = e.target.value; salva(); aggiornaValle(); };
+$("#sel-categoria").onchange = e => { S.imp.cat = e.target.value; salva(); aggiornaValle(); };
+$("#num-nuove").onchange = e => {
+  S.imp.nuove = Math.max(0, Math.min(10000, +e.target.value || 0));
+  e.target.value = S.imp.nuove; salva(); aggiornaValle();
+  if(S.imp.nuove >= 200 && !S.avvisoCarico){
+    S.avvisoCarico = true;
+    avvisa("Nessun tetto pratico: a questo ritmo l'intero mazzo entra in pochi giorni. Il carico dei ripassi successivi crescerà di conseguenza.", 7000);
+  }
+};
+$("#int-digitazione").onclick = e => { S.imp.digita = !S.imp.digita; spunta(e.currentTarget, S.imp.digita); salva(); };
+$("#int-suoni").onclick = e => { S.imp.suoni = !S.imp.suoni; spunta(e.currentTarget, S.imp.suoni); salva(); if(S.imp.suoni) suono("giusto"); };
+$("#int-voce").onclick = e => { S.imp.voce = !S.imp.voce; spunta(e.currentTarget, S.imp.voce); salva(); if(S.imp.voce) parla("안녕하세요"); };
+$("#cerca").oninput = () => { limite = 120; disegnaQuaderno(); };
+$("#filtro-categoria").onchange = () => { limite = 120; disegnaQuaderno(); };
+$("#filtro-stato").onchange = () => { limite = 120; disegnaQuaderno(); };
+$("#mostra-altro").onclick = () => { limite += 120; disegnaQuaderno(); };
+$("#varca").onclick = () => { $("#soglia").hidden = true; petali(10); };
+$("#esporta").onclick = esportaPartita;
+$("#importa").onclick = () => $("#file-salvataggio").click();
+$("#file-salvataggio").onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if(f) importaPartita(f);
+  e.target.value = "";
+};
+$("#azzera").onclick = async () => {
+  if(!confirm("Azzera progressi, livello, prove e record. Le carte create o modificate da te restano. L'operazione non è reversibile.")) return;
+  S = { v:2, ts:0, c:{}, xp:0, g:{ data:"", nuove:0, fatte:0, fiori:0, catena:0, radura:0 },
+        serie:{ n:0, ultimo:"" }, storia:{ tot:0, ok:0, indizi:0 },
+        mis:{ data:"", elenco:[], riscosse:[] }, record:{ radura:0 },
+        spiriti:[], nomi:{ u:{}, v:{}, a:{} }, imp:{ ...IMP0, tema:S.imp.tema },
+        mie:S.mie, mieN:S.mieN, mod:S.mod, via:S.via, sosp:S.sosp, segn:{}, azzerata:Date.now(), riportate:{} };
+  ricostruisci(); ultimo = null;
+  for(const d of depositi){ try{ await d.scrivi(CHIAVE_V1, ""); }catch(e){} }
+  PARTITA_INCORPORATA.c = null;                       // il seme non deve risorgere
+  allineaGiornata(); await scriviArchivio();
+  riempiSelettori(); disegnaSantuario(); mostraVista("valle");
+  avvisa("La valle è tornata al primo giorno.");
+};
+
+document.addEventListener("keydown", e => {
+  if(!$("#editor").hidden){ if(e.key === "Escape") chiudiEditor(); return; }
+  if($("#v-radura").classList.contains("attiva")){
+    if(e.key === "Escape"){ fermaSfida(false); mostraVista("valle"); return; }
+    if(["1","2","3","4"].includes(e.key)){
+      const b = $$("#opzioni .opzione")[+e.key - 1];
+      if(b && !b.disabled) b.click();
+    }
+    return;
+  }
+  if(!$("#v-sentiero").classList.contains("attiva")) return;
+  if(e.key === "Escape"){ mostraVista("valle"); return; }
+  if(document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if(e.key === "i" || e.key === "I"){ chiediIndizio(); return; }
+  if(e.key === "z" || e.key === "Z"){ annullaGiudizio(); return; }
+  if((e.key === "e" || e.key === "E") && carta){ e.preventDefault(); $("#modifica-carta").click(); return; }
+  if(e.code === "Space" || e.key === "Enter"){ e.preventDefault(); svela(); return; }
+  if(svelata && ["1","2","3","4"].includes(e.key))
+    giudica(+e.key - 1, $$(".giudizio")[+e.key - 1]);
+});
+
+(function polline(){
+  const c = document.getElementById("polline");
+  for(let i = 0; i < 16; i++){
+    const g = document.createElement("div"), d = 3 + Math.random()*5;
+    g.className = "grano";
+    g.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (Math.random()*100).toFixed(1) +
+      "vw;animation-duration:" + (22 + Math.random()*26).toFixed(0) + "s;animation-delay:-" +
+      (Math.random()*40).toFixed(0) + "s";
+    c.appendChild(g);
+  }
+})();
+
+(async function inizio(){
+  await apriDepositi();
+  let salvato = await leggiChiave(CHIAVE), ereditata = false, seminata = false;
+  if(!(salvato && salvato.c)){
+    const v1 = await leggiChiave(CHIAVE_V1);          // partita della prima versione
+    if(v1 && v1.c && Object.keys(v1.c).length){ salvato = converti(v1); ereditata = true; }
+  }
+  const seme = (typeof PARTITA_INCORPORATA === "object" && PARTITA_INCORPORATA && PARTITA_INCORPORATA.c) ? PARTITA_INCORPORATA : null;
+  if(seme && !(salvato && salvato.c)){
+    salvato = seme; seminata = true;
+  } else if(seme && !salvato.azzerata && ((salvato.storia && salvato.storia.tot) || 0) < ((seme.storia && seme.storia.tot) || 0)){
+    /* partita locale rimasta indietro: vince il seme, ma nulla di ciò che
+       esiste solo sul dispositivo va perduto */
+    const loc = salvato;
+    salvato = { ...seme, c:{ ...loc.c, ...seme.c },
+                imp:{ ...(seme.imp || {}), ...((loc.imp && loc.imp.tema) ? { tema:loc.imp.tema } : {}) } };
+    ["mie","mieN","mod","via","sosp","segn"].forEach(c => { if(loc[c] != null) salvato[c] = loc[c]; });
+    seminata = true;
+  }
+  if(salvato && salvato.c){
+    S = { ...S, ...salvato, imp:{ ...IMP0, ...(salvato.imp || {}) },
+          g:{ ...S.g, ...(salvato.g || {}) }, storia:{ ...S.storia, ...(salvato.storia || {}) },
+          mis:{ ...S.mis, ...(salvato.mis || {}) }, record:{ ...S.record, ...(salvato.record || {}) },
+          spiriti: Array.isArray(salvato.spiriti) ? salvato.spiriti : [],
+          nomi: (salvato.nomiV === 7 ? { u:{}, v:{}, a:{}, ...(salvato.nomi || {}) } : { u:{}, v:{}, a:{} }) };
+    S.nomiV = 7;   // la tavola dei gruppi è cambiata: le vecchie rinomine decadono
+  }
+  riportaGemelli();
+  if(soloMemoria)
+    avvisa("Questo contesto non concede alcun archivio: i progressi durano solo finché la pagina resta aperta. Esporta il salvataggio dal Santuario prima di chiudere.", 11000);
+  else if(ereditata)
+    avvisa("Recuperata la partita della versione precedente: " + Object.keys(S.c).length + " carte.", 6000);
+  else if(seminata)
+    avvisa("Ripristinata la partita dal salvataggio incorporato: " + Object.keys(S.c).length + " carte, livello " + livello() + ".", 6000);
+  ricostruisci(); applicaTema();
+  $("#occhiello-soglia").textContent = ATTIVI.length.toLocaleString("it-IT") + " parole di coreano";
+  allineaGiornata();
+  await scriviArchivio();
+  if(S.imp.cat && S.imp.cat !== "tutte"){
+    const a = S.imp.cat;
+    const valido = a.startsWith("u:") ? (+a.slice(2) >= 0 && +a.slice(2) < UNITA.length && !!INDICE_UNITA[+a.slice(2)])
+                                      : CATEGORIE.indexOf(a.startsWith("c:") ? a.slice(2) : a) >= 0;
+    if(!valido) S.imp.cat = "tutte";
+  }
+  riempiSelettori(); aggiornaValle();
+  if(!Object.keys(S.c).length && !S.xp){          // nessuna partita in corso: è un primo arrivo
+    $("#soglia").hidden = false;
+    setTimeout(() => $("#varca").focus(), 120);
+  }
+  if(window.speechSynthesis) window.speechSynthesis.getVoices();
+})();
+</script>
+
+<!-- =====================================================================
+     Impianto applicativo: registrazione del service worker e comandi di
+     installazione. Nulla di quanto segue tocca la logica del gioco.
+     ===================================================================== -->
+<style>
+.pwa-invito{position:fixed;left:max(14px,env(safe-area-inset-left));
+  bottom:calc(88px + env(safe-area-inset-bottom));z-index:32;
+  display:none;align-items:center;gap:9px;
+  padding:10px 15px;border-radius:999px;
+  font-family:'Nunito','Segoe UI',system-ui,sans-serif;font-size:.84rem;font-weight:700;
+  color:var(--inchiostro);background:rgba(253,248,236,.95);backdrop-filter:blur(6px);
+  box-shadow:var(--ombra-alta);cursor:pointer;border:none;
+  animation:pwa-sale .5s cubic-bezier(.2,.8,.3,1)}
+.pwa-invito[data-visibile="1"]{display:inline-flex}
+.pwa-invito b{font-size:1.1rem;line-height:1;color:var(--muschio)}
+.pwa-invito i{font-style:normal;opacity:.45;padding-left:5px;font-size:1.05rem}
+.pwa-invito i:hover{opacity:.85}
+@keyframes pwa-sale{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pwa-invito{animation:none}}
+</style>
+<button class="pwa-invito" id="pwa-invito" type="button">
+  <b>&#8615;</b><span>Installa la valle</span><i id="pwa-rifiuta" role="button" aria-label="Non ora">&times;</i>
+</button>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ------------------------- service worker ---------------------------
+     Si registra solo su origine sicura (https, localhost, 127.0.0.1); da
+     file:// l'API non esiste e il gioco prosegue senza archivio offline. */
+  // isSecureContext copre https, localhost e 127.0.0.1; file:// va escluso a parte,
+  // perché Chrome lo considera attendibile ma non vi espone il service worker
+  const origineSicura = window.isSecureContext && location.protocol !== "file:";
+  // Sotto Capacitor gli asset sono già locali: un service worker aggiungerebbe
+  // soltanto una cache da invalidare a ogni aggiornamento dell'applicazione.
+  const sottoCapacitor = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if ("serviceWorker" in navigator && origineSicura && !sottoCapacitor) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { scope: "./" })
+        .then(reg => reg.update()).catch(() => {});
+    });
+  }
+
+  /* ------------------------ stato d'installazione ---------------------- */
+  const $$$ = id => document.getElementById(id);
+  const invito     = $$$("pwa-invito");
+  const rifiuta    = $$$("pwa-rifiuta");
+  const pergamena  = $$$("pwa-pergamena");
+  const bottone    = $$$("pwa-installa");
+  const stato      = $$$("pwa-stato");
+  const istruzioni = $$$("pwa-istruzioni");
+
+  const CHIAVE_RINUNCIA = "valle-coreano:invito-rifiutato";
+  let richiesta = null;                       // evento beforeinstallprompt trattenuto
+
+  const installata = () =>
+    (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: window-controls-overlay)").matches ||
+    navigator.standalone === true;
+
+  const rinunciato = () => { try { return localStorage.getItem(CHIAVE_RINUNCIA) === "1"; } catch (e) { return false; } };
+  const rinuncia   = () => { try { localStorage.setItem(CHIAVE_RINUNCIA, "1"); } catch (e) {} };
+
+  /* Riconoscimento del browser: serve solo a scegliere quali istruzioni
+     mostrare quando l'installazione automatica non è disponibile. */
+  function ambiente() {
+    const ua = navigator.userAgent;
+    const iOS = /iPad|iPhone|iPod/.test(ua) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (iOS) return "ios";
+    if (/Firefox\//.test(ua)) return "firefox";
+    if (/SamsungBrowser/.test(ua)) return "samsung";
+    if (/Edg\//.test(ua)) return "edge";
+    if (/Chrome\//.test(ua) && !/OPR\//.test(ua)) return "chrome";
+    return "altro";
+  }
+
+  const ISTRUZIONI = {
+    ios:      "Su iPhone e iPad l'installazione passa da Safari: tocca <b>Condividi</b> (il quadrato con la freccia), poi <b>Aggiungi alla schermata Home</b>.",
+    firefox:  "Firefox non installa le applicazioni web sul desktop. Apri questo indirizzo con <b>Chrome</b>, <b>Edge</b> o <b>Brave</b>, oppure usa il pacchetto Electron descritto nel LEGGIMI.",
+    samsung:  "Apri il <b>menu ☰</b> del browser e scegli <b>Aggiungi pagina a → Schermata Home</b>.",
+    edge:     "Apri il menu <b>···</b> e scegli <b>App → Installa questo sito come app</b>.",
+    chrome:   "Apri il menu <b>⋮</b> e scegli <b>Trasmetti, salva e condividi → Installa pagina come app</b> (su Android: <b>Installa applicazione</b>).",
+    altro:    "Cerca nel menu del browser la voce <b>Installa applicazione</b> o <b>Aggiungi a schermata Home</b>."
+  };
+
+  function aggiornaPannello() {
+    if (!pergamena) return;
+    pergamena.hidden = false;
+    istruzioni.hidden = true;
+
+    if (installata()) {
+      stato.innerHTML = "La valle è <b>gi\u00e0 installata</b> su questo dispositivo: la stai usando come applicazione autonoma.";
+      bottone.hidden = true;
+      return;
+    }
+    if (!origineSicura) {
+      stato.innerHTML = "L'installazione richiede un indirizzo <b>https://</b>. Questo documento \u00e8 aperto da disco: pubblicalo, oppure usa il pacchetto Electron.";
+      bottone.hidden = true;
+      return;
+    }
+    bottone.hidden = false;
+    stato.innerHTML = richiesta
+      ? "Un clic e l'icona compare sul desktop, o nel cassetto delle applicazioni su Android. La partita resta dov'\u00e8: l'applicazione installata condivide questo stesso archivio."
+      : "Il tuo browser non espone l'installazione automatica; il comando qui sotto mostra la via manuale.";
+  }
+
+  window.addEventListener("beforeinstallprompt", ev => {
+    ev.preventDefault();
+    richiesta = ev;
+    aggiornaPannello();
+    if (!rinunciato() && !installata()) invito.setAttribute("data-visibile", "1");
+  });
+
+  async function installa() {
+    if (richiesta) {
+      richiesta.prompt();
+      const esito = await richiesta.userChoice;
+      richiesta = null;
+      invito.removeAttribute("data-visibile");
+      if (esito && esito.outcome === "accepted") {
+        stato.innerHTML = "Installazione avviata: l'icona sta comparendo sul dispositivo.";
+        bottone.hidden = true;
+      } else {
+        aggiornaPannello();
+      }
+      return;
+    }
+    istruzioni.innerHTML = ISTRUZIONI[ambiente()];
+    istruzioni.hidden = false;
+    invito.removeAttribute("data-visibile");
+  }
+
+  if (bottone) bottone.addEventListener("click", installa);
+
+  invito.addEventListener("click", ev => {
+    if (ev.target === rifiuta) {
+      ev.stopPropagation();
+      rinuncia();
+      invito.removeAttribute("data-visibile");
+      return;
+    }
+    installa();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    richiesta = null;
+    rinuncia();
+    invito.removeAttribute("data-visibile");
+    aggiornaPannello();
+  });
+
+  aggiornaPannello();
+})();
+</script>
+<script>
+/* ======================================================================
+   INNESTO NATIVO — attivo soltanto dentro l'applicazione Android.
+   Nel browser questo blocco esce subito e non altera nulla.
+   ====================================================================== */
+(() => {
+  const cap = window.Capacitor;
+  if (!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  const App = cap.Plugins.App;
+  if (!App) return;
+
+  /* Il tasto indietro di Android non deve chiudere l'applicazione mentre si
+     ripassa: chiude prima la soglia, poi risale alla valle, e solo a quel
+     punto, con una seconda pressione ravvicinata, congeda. */
+  let ultimaUscita = 0;
+  App.addListener("backButton", () => {
+    const editor = document.getElementById("editor");
+    if (editor && !editor.hidden) { chiudiEditor(); return; }
+    const soglia = document.getElementById("soglia");
+    if (soglia && !soglia.hidden) { soglia.hidden = true; return; }
+
+    const attiva = document.querySelector(".vista.attiva");
+    const nome = attiva ? attiva.id.replace(/^v-/, "") : "valle";
+    if (nome !== "valle") { mostraVista("valle"); return; }
+
+    const ora = Date.now();
+    if (ora - ultimaUscita < 2000) { App.exitApp(); return; }
+    ultimaUscita = ora;
+    avvisa("Premi di nuovo indietro per lasciare la valle.", 2200);
+  });
+
+  /* Android può terminare il processo mentre l'applicazione è in secondo
+     piano: la partita viene messa al sicuro al momento del distacco. */
+  App.addListener("appStateChange", ({ isActive }) => {
+    if (!isActive && typeof scriviArchivio === "function") scriviArchivio();
+  });
+})();
+</script>
+<script>
+/* ======================================================================
+   TASTIERA A SCHERMO — vale tanto nell'applicazione quanto nel browser.
+   `visualViewport` riporta la porzione di pagina realmente visibile: la
+   differenza con l'altezza della finestra è lo spazio che la tastiera
+   occupa. Quando è il sistema a ridimensionare la finestra la differenza
+   resta zero e la misura si annulla da sé, senza doppi conteggi.
+   ====================================================================== */
+(() => {
+  const vv = window.visualViewport;
+  const campo = document.getElementById("campo-risposta");
+  let coperto = 0;         // altezza sottratta dalla tastiera
+  let digitando = false;   // il campo della risposta ha il fuoco
+
+  /* Lo stato compatto scatta solo dove serve davvero: con la tastiera a
+     schermo alzata, o comunque su una finestra stretta. Al calcolatore, dove
+     la tastiera è fisica e lo spazio abbonda, la testata resta al suo posto. */
+  const aggiorna = () => {
+    const compatto = digitando && (coperto > 0 || window.innerWidth <= 640);
+    document.body.classList.toggle("tastiera", compatto);
+  };
+
+  if (vv) {
+    const misura = () => {
+      const d = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      // sotto i 120 px si tratta della barra dinamica del browser, non della tastiera
+      const valore = d > 120 ? d : 0;
+      if (valore === coperto) return;
+      coperto = valore;
+      document.documentElement.style.setProperty("--tastiera", valore + "px");
+      aggiorna();
+    };
+    vv.addEventListener("resize", misura);
+    vv.addEventListener("scroll", misura);
+    misura();
+  }
+
+  if (campo) {
+    campo.addEventListener("focus", () => {
+      digitando = true; aggiorna();
+      setTimeout(() => window.scrollTo({ top: 0, behavior: "auto" }), 60);
+    });
+    campo.addEventListener("blur", () => { digitando = false; aggiorna(); });
+  }
+})();
+
+/* ======================================================================
+   DIAGNOSI DELLA VOCE — la riga di nota sotto «Pronuncia automatica» dice
+   che cosa sta realmente accadendo, invece di lasciare il silenzio senza
+   spiegazione: se il motore manca, se manca il coreano, o se tutto è a
+   posto e il guasto è altrove.
+   ====================================================================== */
+(() => {
+  const nota = document.querySelector('label[for="int-voce"] .nota');
+  if (!nota) return;
+  const originale = nota.textContent;
+
+  const TESTI = {
+    "pronto":       "Motore di sintesi di Android attivo, coreano installato.",
+    "senza-coreano":"Motore attivo, ma il coreano non è installato: tocca l'altoparlante di una carta per aggiungerlo.",
+    "avvio":        "Motore di sintesi in fase di avvio: riprova fra qualche istante.",
+    "assente":      "Il dispositivo non espone un motore di sintesi utilizzabile.",
+    "senza-ponte":  "Questa versione dell'applicazione non contiene il ponte vocale: aggiorna l'APK.",
+    "nessuna":      "Questo contesto non espone alcuna sintesi vocale."
+  };
+
+  async function diagnosi() {
+    const s = statoVoce();
+    nota.textContent = s === "browser" ? originale : (TESTI[s] || TESTI["assente"]);
+  }
+  diagnosi();
+  const interruttore = document.getElementById("int-voce");
+  if (interruttore) interruttore.addEventListener("click", () => setTimeout(diagnosi, 400));
+  // il motore di Android si avvia in ritardo: la nota si rilegge entrando nel Santuario
+  document.querySelectorAll('[data-vista="santuario"]')
+          .forEach(b => b.addEventListener("click", () => setTimeout(diagnosi, 250)));
+})();
+</script>
+</body>
+</html>

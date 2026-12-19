@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cielo">#cfe6ee</color>
+    <color name="carta">#fdf8ec</color>
+    <color name="muschio">#7fa36c</color>
+    <color name="muschio_cupo">#4c6a52</color>
+    <color name="lanterna">#e9c46a</color>
+    <color name="colorPrimary">#7fa36c</color>
+    <color name="colorPrimaryDark">#4c6a52</color>
+    <color name="colorAccent">#e9c46a</color>
+</resources>

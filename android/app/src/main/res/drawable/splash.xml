@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Schermata d'avvio: cielo della valle in sfumatura, emblema al centro.
+     Un drawable vettoriale evita di trascinare nel pacchetto una decina di
+     bitmap a piena risoluzione. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#cfe6ee"
+                android:centerColor="#eaf3ee"
+                android:endColor="#fdf8ec"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item
+        android:gravity="center"
+        android:width="180dp"
+        android:height="180dp"
+        android:drawable="@mipmap/ic_launcher_foreground" />
+</layer-list>

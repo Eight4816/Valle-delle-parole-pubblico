@@ -1,0 +1,82 @@
+name: Costruisci l'APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Compila la variante di collaudo
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Se i file sono stati caricati trascinando la cartella invece del suo
+      # contenuto, il progetto si trova un livello più in basso. Invece di
+      # fallire, lo si cerca; e se manca qualcosa lo si dice per nome.
+      - name: Individua il progetto
+        id: radice
+        run: |
+          if   [ -f package.json ];               then DIR="."
+          elif [ -f valle-android/package.json ]; then DIR="valle-android"
+          else
+            echo "::error::package.json non trovato. Contenuto del deposito:"
+            ls -la
+            exit 1
+          fi
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Progetto trovato in: $DIR"
+
+          MANCANTI=""
+          for f in package.json package-lock.json capacitor.config.json \
+                   www/index.html android/gradlew android/build.gradle; do
+            [ -e "$DIR/$f" ] || MANCANTI="$MANCANTI $f"
+          done
+          if [ -n "$MANCANTI" ]; then
+            echo "::error::File mancanti nel deposito:$MANCANTI"
+            exit 1
+          fi
+          echo "Tutti i file attesi sono presenti."
+
+      - name: Predisponi il JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Predisponi l'SDK di Android
+        uses: android-actions/setup-android@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Installa le dipendenze
+        run: npm ci
+        working-directory: ${{ steps.radice.outputs.dir }}
+
+      - name: Ricopia la pagina nel progetto nativo
+        run: npx cap sync android
+        working-directory: ${{ steps.radice.outputs.dir }}
+
+      # I file caricati dall'interfaccia web perdono il bit di esecuzione.
+      - name: Rendi eseguibile il wrapper di Gradle
+        run: chmod +x gradlew
+        working-directory: ${{ steps.radice.outputs.dir }}/android
+
+      - name: Compila
+        run: ./gradlew --no-daemon assembleDebug
+        working-directory: ${{ steps.radice.outputs.dir }}/android
+
+      - name: Deposita l'APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: valle-delle-parole-apk
+          path: ${{ steps.radice.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90

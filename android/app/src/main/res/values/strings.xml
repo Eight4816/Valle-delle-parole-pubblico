@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">La valle delle parole</string>
+    <string name="title_activity_main">La valle delle parole</string>
+    <string name="package_name">it.cenerini.valledelleparole</string>
+    <string name="custom_url_scheme">it.cenerini.valledelleparole</string>
+</resources>

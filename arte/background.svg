@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432" width="432" height="432">
+  <defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#cfe6ee"/><stop offset="60%" stop-color="#e4f0ea"/><stop offset="100%" stop-color="#eaf3ee"/>
+  </linearGradient></defs>
+  <rect width="432" height="432" fill="url(#cielo)"/>
+  <path d="M-10 300c46-48 90-56 132-24s78 36 142-10c38-28 78-24 178 16v160h-452z" fill="#c3d8b8" opacity=".85"/>
+</svg>
